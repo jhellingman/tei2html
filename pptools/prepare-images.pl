@@ -359,6 +359,11 @@ sub standard_png($input, $output) {
     my ($fh, $tmp) = tempfile(SUFFIX => '.png');
     close $fh;
 
+    my @typeArguments = ();
+    if ($colorspace eq 'gray') {
+        @typeArguments = ('-type', 'Grayscale');
+    }
+
     system(
         'magick', $input,
         '-units', 'PixelsPerInch',
@@ -368,10 +373,10 @@ sub standard_png($input, $output) {
         (lighten_arguments()),
         '-unsharp', $unsharp_formula,
 
-        '-colorspace', 'gray',
+        '-colorspace', $colorspace,
         '-posterize', $posterize,
         '-dither', 'None',
-        '-type', 'Grayscale',
+        @typeArguments,
 
         '-define', "png:compression-level=7",
         $tmp
