@@ -85,6 +85,9 @@
                 <xsl:when test="//figure[@id = 'cover-image'][f:rend-value(@rend, 'image') = 'images/new-cover.jpg']">
                     <p><xsl:value-of select="f:message('msgPGCoverArtDedication')"/></p>
                 </xsl:when>
+                <xsl:when test="//figure[@id = 'cover-image'][f:rend-value(@rend, 'image') = 'images/new-cover-ai.jpg']">
+                    <p><xsl:value-of select="f:message('msgPGAICoverArtDedication')"/></p>
+                </xsl:when>
             </xsl:choose>
         </xsl:if>
 

@@ -634,6 +634,7 @@
         <msg:message name="msgAndThePgdpTeam">and the Online Distributed Proofreading Team at https://www.pgdp.net.</msg:message>
 
         <msg:message name="msgPGCoverArtDedication">The new cover art included with this eBook is hereby granted to the public domain.</msg:message>
+        <msg:message name="msgPGAICoverArtDedication">The new AI-designed cover art included with this eBook is hereby granted to the public domain.</msg:message>
 
         <msg:message name="msgPGHeader">
             <p>The Project Gutenberg EBook of <i><msg:param name="title"/></i>, by <b><msg:param name="authors"/></b>.</p>
@@ -1316,7 +1317,8 @@
             <p class="smallprint">Zeichensatz: UTF-8.</p>
         </msg:message>
 
-        <msg:message name="msgPGCoverArtDedication">Das neue Titelbild dieses E-Buches wird hiermit der Gemeinfreiheit überlassen.</msg:message>
+        <msg:message name="msgPGCoverArtDedication">Das neue Titelbild dieses E-Buches wird hiermit in die Gemeinfreiheit entlassen.</msg:message>
+        <msg:message name="msgPGAICoverArtDedication">Das neue, KI-generierte Titelbild dieses E-Buches wird hiermit in die Gemeinfreiheit entlassen.</msg:message>
 
     </msg:messages>
 
@@ -1921,7 +1923,8 @@
 
         <msg:message name="msgAndThePgdpTeam">en het Online Distributed Proofreading Team op https://www.pgdp.net/.</msg:message>
 
-        <msg:message name="msgPGCoverArtDedication">De nieuwe omslagillustratie van dit eboek is hiermee aan het publieke domein verleend.</msg:message>
+        <msg:message name="msgPGCoverArtDedication">De nieuwe omslagillustratie van dit eboek wordt hierbij vrijgegeven aan het publieke domein.</msg:message>
+        <msg:message name="msgPGCoverArtDedication">De nieuwe, AI-gegenereerde omslagillustratie van dit eboek wordt hierbij vrijgegeven aan het publieke domein.</msg:message>
 
         <msg:message name="msgPGComment">Dit boek is geproduceerd door Project Gutenberg en is gratis beschikbaar op https://www.gutenberg.org/.</msg:message>
 
