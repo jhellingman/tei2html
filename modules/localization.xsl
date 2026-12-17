@@ -71,9 +71,8 @@
     <xsl:function name="f:message" as="xs:string">
         <xsl:param name="name" as="xs:string"/>
 
-        <xsl:variable name="msg" select="$messages/msg:messages/msg:message[@name=$name]"/>
+        <xsl:variable name="msg" select="$messages/msg:messages//msg:message[@name=$name]"/>
         <xsl:variable name="fallbackLanguage" select="($messages/msg:messages[lang($baseLanguage)])[1]/@fallback" as="xs:string?"/>
-
         <xsl:variable name="fallbackLanguage" select="if ($fallbackLanguage) then $fallbackLanguage else $defaultLanguage" as="xs:string"/>
 
         <xsl:choose>
@@ -121,8 +120,7 @@
         <xsl:param name="params" as="map(xs:string, item()*)"/>
 
         <!-- Find candidate messages with the given name -->
-        <xsl:variable name="msg" select="$messages/msg:messages/msg:message[@name=$name]"/>
-
+        <xsl:variable name="msg" select="$messages/msg:messages//msg:message[@name=$name]"/>
         <xsl:variable name="fallbackLanguage" select="($messages/msg:messages[lang($baseLanguage)])[1]/@fallback" as="xs:string?"/>
         <xsl:variable name="fallbackLanguage" select="if ($fallbackLanguage) then $fallbackLanguage else $defaultLanguage"/>
 

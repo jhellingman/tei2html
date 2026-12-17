@@ -28,7 +28,10 @@
             <xs:documentation>A set of localized messages in a certain language.</xs:documentation>
         </xs:annotation>
         <xs:sequence>
-            <xs:element minOccurs="0" maxOccurs="unbounded" name="message" type="Message"/>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element name="message" type="Message"/>
+                <xs:element name="messageGroup" type="MessageGroup"/>
+            </xs:choice>
         </xs:sequence>
         <xs:attribute name="name" type="xs:string">
             <xs:annotation>
@@ -43,6 +46,23 @@
         <xs:attribute ref="xml:lang">
             <xs:annotation>
                 <xs:documentation>The language of the messages in this set.</xs:documentation>
+            </xs:annotation>
+        </xs:attribute>
+    </xs:complexType>
+
+    <xs:complexType name="MessageGroup">
+        <xs:annotation>
+            <xs:documentation>A group of localized messages. Groups can contain messages and nested message groups.</xs:documentation>
+        </xs:annotation>
+        <xs:sequence>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element name="message" type="Message"/>
+                <xs:element name="messageGroup" type="MessageGroup"/>
+            </xs:choice>
+        </xs:sequence>
+        <xs:attribute name="name" type="xs:string">
+            <xs:annotation>
+                <xs:documentation>The name of this message group.</xs:documentation>
             </xs:annotation>
         </xs:attribute>
     </xs:complexType>

@@ -47,6 +47,13 @@
       <x:expect label="will return the localized message in the UK spelling" select="'Colour'"/>
    </x:scenario>
 
+   <x:scenario label="When retrieving a message nested in a messageGroup">
+      <x:call function="f:message">
+         <x:param select="'t2aAboutThisRepository'"/>
+      </x:call>
+      <x:expect label="will return the localized message" select="'About This Repository'"/>
+   </x:scenario>
+
     <!-- f:format-message -->
 
    <x:scenario label="When formatting a message without parameters">
