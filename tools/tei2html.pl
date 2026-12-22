@@ -7,6 +7,7 @@ use v5.36;
 use Cwd qw(abs_path getcwd);
 use DateTime;
 use Digest::SHA qw(sha256_hex);
+use File::Basename;
 use File::Copy qw(move copy);
 use File::Copy::Recursive qw(dircopy);
 use File::Path qw(make_path remove_tree);
@@ -209,7 +210,7 @@ my $catalog     = $home . "/dtd/CATALOG";                                    # l
 my $javaOptions = '-Xms2048m -Xmx4096m -Xss1024k ';
 my $java        = "java $javaOptions";
 my $saxon       = $isWindows || $isLinux
-                  ? "$java -jar " . $saxonHome . '/saxon9he.jar ' 
+                  ? "$java -jar " . $saxonHome . '/saxon9he.jar '
                   : 'saxon ';                                                # see http://saxon.sourceforge.net/
 my $epubcheck   = "$java -jar " . $toolsdir . "/lib/epubcheck-4.0.2.jar ";   # see https://github.com/IDPF/epubcheck
 my $schxslt     = "$java -jar " . $toolsdir . "/lib/schxslt-cli.jar";        # Schematron processor, see https://github.com/schxslt/schxslt
@@ -241,7 +242,6 @@ sub validate_files() {
         warning("File $schematronFile not found.")
     }
 }
-
 
 
 # Dependencies between files:
@@ -466,6 +466,11 @@ sub fatal($message) {
   die "FATAL: $message\n";
 }
 
+sub makeTempFile($suffix) {
+    my ($fh, $filename) = tempfile(TEMPLATE => 'tmp-XXXXXXX', TMPDIR => 1, SUFFIX => $suffix);
+    close $fh;
+    return $filename;
+}
 
 sub removeFile($fileToRemove) {
 
@@ -489,7 +494,8 @@ sub removeFile($fileToRemove) {
         return;
     }
 
-    if ($fileToRemove !~ /^tmp-/) {
+    my ($baseName, $directories, $suffix) = fileparse($fileToRemove);
+    if ($baseName !~ /^tmp-/) {
         print "WARNING: attempt to remove file that does not start with 'tmp-': $fileToRemove.\n";
 
         if ($debug == 1) {
@@ -504,7 +510,7 @@ sub removeFile($fileToRemove) {
     }
 
     !$debug || print "DEBUG: Removing file: $fileToRemove.\n";
-    $debug || unlink($fileToRemove);
+    $debug || unlink $fileToRemove;
 }
 
 
@@ -672,26 +678,21 @@ sub makeQrCode($number) {
 
 
 sub makeQrCodeAtSize($number, $imageDir, $scale) {
-
     my $file = $imageDir . '/qr' . $number . '.png';
-
     if (not -e $file) {
         # Generate a QR code with a transparent background.
-        system('qrencode', '-s', $scale, '-m', '1', '-o', $file, '--background=ffffff00', '--foreground=000000', "https://www.gutenberg.org/ebooks/$number");
+        my $tmpFile = makeTempFile('.png');
+
+        system('qrencode', '-s', $scale, '-m', '1', '-o', $tmpFile, '--background=ffffff00', '--foreground=000000', "https://www.gutenberg.org/ebooks/$number");
 
         # Optimize the generated QR code.
-        my $newFile = "$imageDir/qrcode-optimized.png";
-        system ($zopflipng, '-m', $file, $newFile);
-        if (-s "$file" > -s "$newFile") {
-            move($newFile, $file);
-        } else {
-            removeFile($newFile);
-        }
+        system ($zopflipng, '-m', $tmpFile, $file);
+        removeFile($tmpFile);
     }
 }
 
 sub gutenberg_isbn13($ebook_number) {
-    my $prefix = '979-8-238-';    
+    my $prefix = '979-8-238-';
     my $number = sprintf("%05d", int($ebook_number));
     my $isbn12 = $prefix . $number;
     return $isbn12 . '-' . isbn13_checksum($isbn12);
@@ -700,11 +701,11 @@ sub gutenberg_isbn13($ebook_number) {
 sub isbn13_checksum($isbn12) {
     my $clean = $isbn12;
     $clean =~ s/[^0-9]//g;
-    
+
     my $total = 0;
     for my $i (0 .. 11) {
-        my $digit = substr($clean, $i, 1);       
-        my $weight = ($i % 2 == 1) ? 3 : 1;        
+        my $digit = substr($clean, $i, 1);
+        my $weight = ($i % 2 == 1) ? 3 : 1;
         $total += $digit * $weight;
     }
     return scalar(($10 - ($total % 10)) % 10);
@@ -727,7 +728,7 @@ sub makeHtmlCommon($basename, $xmlFile, $htmlFile, $xsltFile) {
         trace("Skip conversion to HTML ($htmlFile newer than $xmlFile).");
         return;
     }
-   
+
     my $saxonParameters = determineSaxonParameters();
     trace("Create HTML version...");
     my @commands = ();
@@ -737,7 +738,7 @@ sub makeHtmlCommon($basename, $xmlFile, $htmlFile, $xsltFile) {
         push (@commands, "tidy -wrap $pageWidth -f $basename-tidy.err ")
     } else {
         push (@commands, "perl $toolsdir/cleanHtml.pl");
-    }    
+    }
     executeCommandPipeline($xmlFile, $htmlFile, @commands);
 }
 
@@ -750,8 +751,9 @@ sub makePdf($basename, $xmlFile) {
         return;
     }
 
-    my $tmpFile1 = temporaryFile('pdf', 'html');
-    my $tmpFile2 = temporaryFile('pdf', 'html');
+    my $tmpFile1 = makeTempFile('.html');
+    my $tmpFile2 = makeTempFile('.html');
+
     my $saxonParameters = determineSaxonParameters();
 
     # Do the HTML transform again, but with an additional parameter to apply Prince specific rules in the XSLT transform.
@@ -774,7 +776,8 @@ sub makeEpub($basename, $xmlFile) {
         return;
     }
 
-    my $tmpFile = temporaryFile('epub', 'html');
+    my $tmpFile = makeTempFile('.html');
+
     my $saxonParameters = determineSaxonParameters();
     trace("Create ePub version from $xmlFile...");
     mkdir('epub');
@@ -793,8 +796,9 @@ sub makeEpub($basename, $xmlFile) {
     chdir '..';
 
     system ("$epubcheck $epubFile 2> $basename-epubcheck.err");
+
     removeFile($tmpFile);
-    $debug || remove_tree('epub')
+    $debug || remove_tree('epub');
 }
 
 
@@ -808,20 +812,18 @@ sub makeText($basename, $filename) {
 
     trace("Create text version from $filename...");
 
-    my $transcribedFile = temporaryFile('transcribe', 'txt');
+    my $transcribedFile = makeTempFile('.txt');
     if ($useUnicode == 1) {
         transcribe($filename, $transcribedFile, 1);
     } else {
         copy($filename, $transcribedFile);
     }
 
-    my $concatNotesFile = temporaryFile('concat-notes', 'txt');
-
+    my $concatNotesFile = makeTempFile('.txt');
     system ("perl $toolsdir/extractNotes.pl $transcribedFile > $concatNotesFile");
-
     removeFile($transcribedFile);
 
-    my $stripTagsFile = temporaryFile('striptags', 'txt');
+    my $stripTagsFile = makeTempFile('.txt');
     system ("perl $toolsdir/tei2txt.pl " . ($useUnicode == 1 ? '-u ' : '') . ($logLevel > 3 ? '-v ' : '') . " -w $pageWidth $concatNotesFile > $stripTagsFile");
     removeFile($concatNotesFile);
 
@@ -867,7 +869,8 @@ sub makeWordlist($basename, $xmlFile) {
         return;
     }
 
-    my $tmpFile = temporaryFile('report', 'html');
+    my $tmpFile = makeTempFile('.html');
+
     my $options = $debug ? ' -v ' : '';
     $options .= $makeHeatMap ? ' -m ' : '';
     $options .= $makeSQL ? ' -s ' : '';
@@ -1123,12 +1126,13 @@ sub runChecks($basename, $filename) {
     my @commands = convertNotationsCommands($filename, $format);
     push (@commands, transcribeCommands($filename, 1));
     push (@commands, "perl $toolsdir/addPositionInfo.pl");
-    
-    my $positionInfoFilename = temporaryFile("checks", $format);
+
+    my $positionInfoFilename = makeTempFile(".$format");
+
     executeCommandPipeline($filename, $positionInfoFilename, @commands);
 
     if ($format eq 'tei') {
-        my $tmpFile = temporaryFile('checks', 'tei');
+        my $tmpFile = makeTempFile('.tei');
 
         # Hide a number of entities for the checks, so matching pairs of punctuation can be
         # verified. The trick used is that unmatched parentheses and brackets can be represented
@@ -1136,14 +1140,14 @@ sub runChecks($basename, $filename) {
         # for the test only. Similarly, the &apos; entity is mapped to &mlapos;, instead of &rsquo;.
         system ("perl $toolsdir/precheck.pl \"$positionInfoFilename\" > \"$tmpFile\"");
         removeFile($positionInfoFilename);
-        $positionInfoFilename = temporaryFile('checks', 'xml');
 
         tei2xml($tmpFile, $positionInfoFilename);
         removeFile($tmpFile);
         removeFile($tmpFile . '.err');
     }
 
-    my $xmlFilename = temporaryFile('checks', 'xml');
+    my $xmlFilename = makeTempFile('.xml');
+
     system ("$saxon \"$positionInfoFilename\" $xsldir/preprocess.xsl > $xmlFilename");
 
     system ("$saxon \"$xmlFilename\" $xsldir/checks.xsl " . determineSaxonParameters() . " > \"$checkFilename\"");
@@ -1160,10 +1164,10 @@ sub runChecks($basename, $filename) {
 sub runSchematron($basename, $xmlFilename) {
 
     ## The schematron wants the document to be in the TEI namespace: "http://www.tei-c.org/ns/1.0"
-    my $namespacedXmlFile = temporaryFile("schematron", 'xml');
+    my $namespacedXmlFile = makeTempFile('.xml');
     system("$saxon -s:$xmlFilename -xsl:$namespaceXslt -o:$namespacedXmlFile");
 
-    my $schematronXmlReportFile = temporaryFile("schematron-report", 'xml');
+    my $schematronXmlReportFile = makeTempFile('.xml');
     trace("Run schematron checks: $schxslt -s $schematronFile -d $namespacedXmlFile -o $schematronXmlReportFile");
     my $result = system("$schxslt -s $schematronFile -d $namespacedXmlFile -o $schematronXmlReportFile");
 
@@ -1183,13 +1187,13 @@ sub makeAsciiDoc($basename, $xmlFilename) {
     my $xmlP5FileName = $basename . '-p5.xml';
 
     ## tei2asciidoc.xsl wants the document to be in the TEI namespace: "http://www.tei-c.org/ns/1.0"
-    my $tmpFile = "$basename-ns.xml";
-    system("$saxon -s:$xmlP5FileName -xsl:$namespaceXslt -o:$tmpFile");
+    my $namespacedXmlFile = makeTempFile('.xml');
+    system("$saxon -s:$xmlP5FileName -xsl:$namespaceXslt -o:$namespacedXmlFile");
 
-    trace("Convert to AsciiDoc: $saxon -s:$tmpFile -xsl:$xsldir/tei2asciidoc.xsl -o:$basename.adoc");
-    my $transform_result = system("$saxon -s:$tmpFile -xsl:$xsldir/tei2asciidoc.xsl -o:$basename.adoc");
+    trace("Convert to AsciiDoc: $saxon -s:$namespacedXmlFile -xsl:$xsldir/tei2asciidoc.xsl -o:$basename.adoc");
+    my $transform_result = system("$saxon -s:$namespacedXmlFile -xsl:$xsldir/tei2asciidoc.xsl -o:$basename.adoc");
 
-    removeFile($tmpFile);
+    removeFile($namespacedXmlFile);
 }
 
 
@@ -1201,15 +1205,6 @@ sub isNewer($sourceFile, $derivedFile) {
     my $derivedTimestamp = -e $derivedFile ? (stat($derivedFile)->mtime) : 0;
     my $isNewer = $sourceTimestamp > $derivedTimestamp ? 1 : 0;
     return $isNewer;
-}
-
-
-#
-# temporaryFile -- create a temporary file
-#
-sub temporaryFile($phase, $extension) {
-    $tmpCount++;
-    return $TMP_FILE_PREFIX . $tmpCount . '-' . $phase . '.' . $extension;
 }
 
 
@@ -1359,15 +1354,15 @@ sub tei2xml($sgmlFile, $xmlFile) {
 
     trace("Convert SGML file '$sgmlFile' to XML file '$xmlFile'.");
 
-    my $notationFile = temporaryFile('notation', 'tei');
+    my $notationFile = makeTempFile('.tei');
     convertNotations($sgmlFile, $notationFile, 'tei');
 
-    my $transcribedFile = temporaryFile('transcribe', 'tei');
+    my $transcribedFile = makeTempFile('.tei');
     transcribe($notationFile, $transcribedFile, $noTranscriptionPopups);
 
     checkSgml($transcribedFile, $sgmlFile);
-    convertSgmlToXml($transcribedFile, $xmlFile);     
-    
+    convertSgmlToXml($transcribedFile, $xmlFile);
+
     removeFile($notationFile);
     removeFile($transcribedFile);
 }
@@ -1377,8 +1372,8 @@ sub tei2xml($sgmlFile, $xmlFile) {
 #
 sub checkSgml($inFile, $sgmlFile) {
 
-    my $nsgmlFile = temporaryFile('checkSgml', "nsgml");
-    my $sgmlErrorFile = temporaryFile('checkSgml', "err");
+    my $nsgmlFile = makeTempFile('.nsgml');
+    my $sgmlErrorFile = makeTempFile('.err');
 
     trace("Check SGML...");
     my $nsgmlResult = system ("$nsgmls -c \"$catalog\" -wall -E100000 -g -f $sgmlErrorFile $inFile > $nsgmlFile");
@@ -1401,16 +1396,17 @@ sub convertSgmlToXml($inFile, $outFile) {
 
     trace("Convert SGML to XML...");
 
+    my $sxErrorFile = makeTempFile('.err');
+
     my @commands = ();
     push (@commands, "sed \"s/\\&/|xxxx|/g\"");
-    push (@commands, "$sx -c \"$catalog\" -E100000 -xlower -xcomment -xempty -xndata -f tmp-sx.err");
+    push (@commands, "$sx -c \"$catalog\" -E100000 -xlower -xcomment -xempty -xndata -f $sxErrorFile");
     push (@commands, "$saxon -versionmsg:off - $xsldir/tei2tei.xsl");
     push (@commands, "sed \"s/|xxxx|/\\&/g\"");
     push (@commands, "perl $toolsdir/ent2ucs.pl");
-   
-    executeCommandPipeline($inFile, $outFile, @commands);
 
-    removeFile("tmp-sx.err");
+    executeCommandPipeline($inFile, $outFile, @commands);
+    removeFile($sxErrorFile);
 }
 
 
@@ -1457,7 +1453,7 @@ sub transcribe($inFile, $outFile, $noPopups) {
 sub transcribeCommands($inFile, $noPopups) {
     my @commands = ();
 
-    if ($noTranscription == 0) {  
+    if ($noTranscription == 0) {
         my $containsGreek = containsGreek($inFile);
         my $containsCyrillic = containsCyrillic($inFile);
         my $containsSerbian = containsTag($inFile, '<SR>');
@@ -1468,7 +1464,7 @@ sub transcribeCommands($inFile, $noPopups) {
             $containsCyrillic   and push (@commands, "patc -p $patcdir/cyrillic/cyt2sgml.pat");
             $containsSerbian    and push (@commands, "patc -p $patcdir/cyrillic/srt2sgml.pat");
         }
-        
+
         $containsGreek               and push (@commands, "patc -p $patcdir/greek/gr2sgml.pat");       # Greek; Classical Greek; Tosk (Southern Albanian)
         $containsCyrillic            and push (@commands, "patc -p $patcdir/cyrillic/cy2sgml.pat");    # Russian; Ukrainian
         $containsSerbian             and push (@commands, "patc -p $patcdir/cyrillic/sr2sgml.pat");    # Serbian
@@ -1507,7 +1503,7 @@ sub containsPattern($file, $pattern) {
     return 0;
 }
 
-sub containsGreek($file) {  
+sub containsGreek($file) {
     return containsPattern($file, '<EL>|<GR>|<ALS>');
 }
 

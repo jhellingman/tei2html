@@ -4,6 +4,8 @@
 
 use v5.36;
 
+use Getopt::Long;
+
 my $accLetter = "(?:\\&[A-Za-z](?:acute|grave|circ|uml|cedil|tilde|slash|ring|dotb|macr|breve);)";
 my $ligLetter = "(?:\\&[A-Za-z]{2}lig;)";
 my $specLetter = "(?:\\&eth;|\\&ETH;|\\&thorn;|\\&THORN;|\\&alif;|\\&ayn;|\\&prime;)";
@@ -20,6 +22,26 @@ my $skipPattern = "(($transPattern)|($formulaPattern)|($commentPattern)|($tagPat
 my $commentStartPattern = "(<!--)";
 my $commentEndPattern = "(-->)";
 
+my $openDoubleQuote  = '&ldquo;';
+my $closeDoubleQuote = '&rdquo;';
+my $openSingleQuote  = '&lsquo;';
+my $closeSingleQuote = '&rsquo;';
+
+my $lang = 'en';
+
+GetOptions(
+    'lang=s'     => \$lang
+);
+
+if ($lang eq 'nl') {
+    $openDoubleQuote = '&bdquo;';
+    $openSingleQuote = '&sbquo;';
+} elsif ($lang eq 'de') {
+    $openDoubleQuote  = '&bdquo;';
+    $closeDoubleQuote = '&ldquo;';
+    $openSingleQuote  = '&sbquo;';
+    $closeSingleQuote = '&lsquo;';
+}
 
 curlyQuoteText();
 
@@ -71,10 +93,10 @@ sub skipMultiLineComment($remainder) {
 sub curlyQuoteFragment($fragment) {
 
     # open quotes
-    $fragment =~ s/\"($wordPattern)/\&ldquo;$1/g;
+    $fragment =~ s/\"($wordPattern)/$openDoubleQuote$1/g;
 
     # close quotes
-    $fragment =~ s/\"/&rdquo;/g;
+    $fragment =~ s/\"/$closeDoubleQuote/g;
 
     return disambiguateSingleQuotes($fragment);
 }
@@ -82,11 +104,11 @@ sub curlyQuoteFragment($fragment) {
 sub disambiguateSingleQuotes($fragment) {
 
     # Around em-dash:
-    $fragment =~ s/(&mdash;)'/$1\&lsquo;/gi;
-    $fragment =~ s/'(&mdash;)/\&rsquo;$1/gi;
+    $fragment =~ s/(&mdash;)'/$1$openSingleQuote/gi;
+    $fragment =~ s/'(&mdash;)/$closeSingleQuote$1/gi;
 
     # After punctuation is most likely a close-quote:
-    $fragment =~ s/([.,:;?!])'/$1\&rsquo;/gi;
+    $fragment =~ s/([.,:;?!])'/$1$closeSingleQuote/gi;
 
     # [Dutch Articles] before stand-alone t, s, k, or n is most likely apostrophe:
     $fragment =~ s/(\s+)'([tskn] )/$1\&apos;$2/gi;
@@ -100,23 +122,23 @@ sub disambiguateSingleQuotes($fragment) {
     $fragment =~ s/([0-9])'(\s+)/$1\&prime;$2/gi;
 
     # But if there is a space it is most likely an open-quote:
-    $fragment =~ s/([.,:;?!]\s+)'($letter)/$1\&lsquo;$2/gi;
+    $fragment =~ s/([.,:;?!]\s+)'($letter)/$1$openSingleQuote$2/gi;
 
     # After open brace is most likely open-quote:
-    $fragment =~ s/([({])'/$1\&lsquo;/gi;
+    $fragment =~ s/([({])'/$1$openSingleQuote/gi;
 
     # Before close brace is most likely close-quote:
-    $fragment =~ s/'([})])/\&rsquo;$1/gi;
+    $fragment =~ s/'([})])/$closeSingleQuote$1/gi;
 
     # Between letters is most likely apostrophe:
     $fragment =~ s/($letter)'($letter)/$1\&apos;$2/gi;
 
     # After space or at beginning of fragment is most likely open-quote:
-    $fragment =~ s/(\s+)'($letter)/$1\&lsquo;$2/gi;
-    $fragment =~ s/^'($letter)/\&lsquo;$1/gi;
+    $fragment =~ s/(\s+)'($letter)/$1$openSingleQuote$2/gi;
+    $fragment =~ s/^'($letter)/$openSingleQuote$1/gi;
 
     # After a letter, except s, it is most likely a close-quote:
-    $fragment =~ s/([a-rt-zÁáÀàÂâÄäÃãÅåÇçÉéÈèÊêËëÍíÌìÎîÏïÑñÓóÒòÔôÖöÕõØøÚúÙùÛûÜüİıÆæĞğŞşÿß])'/$1\&rsquo;/gi;
+    $fragment =~ s/([a-rt-zÁáÀàÂâÄäÃãÅåÇçÉéÈèÊêËëÍíÌìÎîÏïÑñÓóÒòÔôÖöÕõØøÚúÙùÛûÜüİıÆæĞğŞşÿß])'/$1$closeSingleQuote/gi;
 
     return $fragment;
 }
@@ -124,11 +146,11 @@ sub disambiguateSingleQuotes($fragment) {
 sub disambiguateSingleQuotesWithTags($fragment) {
 
     # Around <hi>...</hi> markup:
-    $fragment =~ s/( <hi\b[^<>]*?>)'($letter)/$1\&lsquo;$2/gi;
-    $fragment =~ s/( )'(<hi\b[^<>]*?>$letter)/$1\&lsquo;$2/gi;
+    $fragment =~ s/( <hi\b[^<>]*?>)'($letter)/$1$openSingleQuote$2/gi;
+    $fragment =~ s/( )'(<hi\b[^<>]*?>$letter)/$1$openSingleQuote$2/gi;
 
-    $fragment =~ s/($letter<\/hi>)'( )/$1\&rsquo;$2/gi;
-    $fragment =~ s/($letter)'(<\/hi> )/$1\&rsquo;$2/gi;
+    $fragment =~ s/($letter<\/hi>)'( )/$1$closeSingleQuote$2/gi;
+    $fragment =~ s/($letter)'(<\/hi> )/$1$closeSingleQuote$2/gi;
 
     return $fragment;
 }
