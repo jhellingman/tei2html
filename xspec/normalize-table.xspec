@@ -39,6 +39,7 @@
                rend="summary(A straightforward table to demonstrate tables in TEI) class(verticalBorderInside)"
                rows="3"
                headrows="0"
+               footrows="0"
                cols="3">
            <column/>
            <column/>
@@ -88,6 +89,7 @@
                rend="summary(A small table to demonstrate tables in TEI) class(verticalBorderInside)"
                rows="3"
                headrows="0"
+               footrows="0"
                cols="3">
            <column/>
            <column/>
@@ -138,6 +140,7 @@
                rend="summary(A straightforward table to demonstrate tables in TEI) class(verticalBorderInside)"
                rows="3"
                headrows="0"
+               footrows="0"
                cols="4">
            <column/>
            <column/>
@@ -192,6 +195,7 @@
                rend="summary(A straightforward table to demonstrate tables in TEI) class(verticalBorderInside)"
                rows="4"
                headrows="0"
+               footrows="0"
                cols="3">
            <column/>
            <column/>
@@ -253,6 +257,7 @@
         <table id="table_two"
                rows="3"
                headrows="0"
+               footrows="0"
                cols="3">
            <column/>
            <column/>
@@ -267,6 +272,7 @@
                     <table id="table_two_nested"
                            rows="3"
                            headrows="0"
+                           footrows="0"
                            cols="3">
                        <row>
                             <cell row="1" cols="2" col="1">1.1 + 1.2</cell>
@@ -318,7 +324,7 @@
         </table>
       </x:context>
       <x:expect label="will return in a table with the cells split on the decimal separator, and an extra column introduced.">
-        <table id="table_with_decimal" rows="3" headrows="0" cols="4">
+        <table id="table_with_decimal" rows="3" headrows="0" footrows="0" cols="4">
            <column/>
            <column rend="background-color(yellow) width(10%)"/>
            <column rend="background-color(yellow) width(10%)"/>
@@ -362,7 +368,7 @@
             </table>
         </x:context>
         <x:expect label="will return in a table with the cells split on correct decimal separator.">
-            <table id="table_with_decimal_comma" rend="decimal-separator(,)" rows="3" headrows="0" cols="1">
+            <table id="table_with_decimal_comma" rend="decimal-separator(,)" rows="3" headrows="0" footrows="0" cols="1">
                 <column/>
                 <column/>
                 <row>
@@ -398,7 +404,7 @@
             </table>
         </x:context>
         <x:expect label="will return in a table with the cells split on correct decimal separator.">
-            <table id="table_with_decimal_comma" rend="decimal-separator(,)" rows="3" headrows="0" cols="1">
+            <table id="table_with_decimal_comma" rend="decimal-separator(,)" rows="3" headrows="0" footrows="0" cols="1">
                 <column/>
                 <column/>
                 <row>
@@ -433,7 +439,7 @@
             </table>
         </x:context>
         <x:expect label="will return in a table with the cells split on correct decimal separator.">
-            <table id="table_with_decimal_comma" rend="decimal-separator(,)" rows="3" headrows="0" cols="1">
+            <table id="table_with_decimal_comma" rend="decimal-separator(,)" rows="3" headrows="0" footrows="0" cols="1">
                 <column/>
                 <column/>
                 <row>
@@ -486,6 +492,7 @@
                rend="summary(A straightforward table to demonstrate tables in TEI) class(verticalBorderInside)"
                rows="4"
                headrows="0"
+               footrows="0"
                cols="3">
            <column/>
            <column lang="de"/>
