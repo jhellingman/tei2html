@@ -55,7 +55,13 @@
         <rendition selector="td.l">border-left: 1px solid black;</rendition>
         <rendition selector="td.L">border-left: 2px solid black;</rendition>
 
-    
+        <!--
+        <rendition selector=".cell-top">border-top-color: red !important;</rendition>
+        <rendition selector=".cell-right">border-right-color: blue !important;</rendition>
+        <rendition selector=".cell-bottom">border-bottom-color: yellow !important;</rendition>
+        <rendition selector=".cell-left">border-left-color: green !important;</rendition>
+        -->
+   
         <!-- Crossword puzzles. -->
 
         <rendition selector=".crossword">border-collapse: collapse; font-size: xx-small;</rendition>
@@ -278,6 +284,9 @@
 <div2>
 <head>N-Up Tables</head>
 
+<div3>
+<head>Row-Major (default)</head>
+
 
 <p>A table 2-up in row-major (default) order:
 
@@ -291,9 +300,27 @@
 <row><cell>5.1    <cell>5.2     <cell>5.3
 </table>
 
-<p>A table 2-up in colum-major order:
+<p>A small table 2-up in row-major (default) order (without headers):
 
-<table id=t2ucm rend="borderAll columns(2) item-order(column-major)">
+<table id=t2urm2 rend="borderAll columns(2)">
+<row><cell>1.1    <cell>1.2     <cell>1.3
+<row><cell>2.1    <cell>2.2     <cell>2.3
+<row><cell>3.1    <cell>3.2     <cell>3.3
+</table>
+
+<p>A table 2-up in row-major (default) order (without headers):
+
+<table id=t2urm2 rend="borderAll columns(2)">
+<row><cell>1.1    <cell>1.2     <cell>1.3
+<row><cell>2.1    <cell>2.2     <cell>2.3
+<row><cell>3.1    <cell>3.2     <cell>3.3
+<row><cell>4.1    <cell>4.2     <cell>4.3
+<row><cell>5.1    <cell>5.2     <cell>5.3
+</table>
+
+<p>A table 2-up in row-major (default) order with a footer:
+
+<table id=t2urm rend="borderAll columns(2)">
 <row role=label><cell>First <cell>Second <cell>Third
 
 <row><cell>1.1    <cell>1.2     <cell>1.3
@@ -301,6 +328,8 @@
 <row><cell>3.1    <cell>3.2     <cell>3.3
 <row><cell>4.1    <cell>4.2     <cell>4.3
 <row><cell>5.1    <cell>5.2     <cell>5.3
+
+<row role=total><cell>Footer 1 <cell>Footer 2 <cell>Footer 3
 </table>
 
 <p>A table 3-up in row-major order:
@@ -318,20 +347,6 @@
 <row><cell>8.1    <cell>8.2     <cell>8.3
 </table>
 
-<p>A table 3-up in colum-major order:
-
-<table id=t3ucm rend="borderAll columns(3) item-order(column-major)">
-<row role=label><cell>First <cell>Second <cell>Third
-
-<row><cell>1.1    <cell>1.2     <cell>1.3
-<row><cell>2.1    <cell>2.2     <cell>2.3
-<row><cell>3.1    <cell>3.2     <cell>3.3
-<row><cell>4.1    <cell>4.2     <cell>4.3
-<row><cell>5.1    <cell>5.2     <cell>5.3
-<row><cell>6.1    <cell>6.2     <cell>6.3
-<row><cell>7.1    <cell>7.2     <cell>7.3
-<row><cell>8.1    <cell>8.2     <cell>8.3
-</table>
 
 <p>A table 4-up in row-major order:
 
@@ -391,6 +406,61 @@
 <row><cell>13.1   <cell>13.2     <cell>13.3
 </table>
 
+
+<div3>
+<head>Column-Major</head>
+
+<p>A table 2-up in colum-major order:
+
+<table id=t2ucm rend="borderAll columns(2) item-order(column-major)">
+<row role=label><cell>First <cell>Second <cell>Third
+
+<row><cell>1.1    <cell>1.2     <cell>1.3
+<row><cell>2.1    <cell>2.2     <cell>2.3
+<row><cell>3.1    <cell>3.2     <cell>3.3
+<row><cell>4.1    <cell>4.2     <cell>4.3
+<row><cell>5.1    <cell>5.2     <cell>5.3
+</table>
+
+<p>A table 2-up in colum-major order (without header):
+
+<table id=t2ucm rend="borderAll columns(2) item-order(column-major)">
+<row><cell>1.1    <cell>1.2     <cell>1.3
+<row><cell>2.1    <cell>2.2     <cell>2.3
+<row><cell>3.1    <cell>3.2     <cell>3.3
+<row><cell>4.1    <cell>4.2     <cell>4.3
+<row><cell>5.1    <cell>5.2     <cell>5.3
+</table>
+
+<p>A table 2-up in colum-major order with a footer:
+
+<table id=t2urm rend="borderAll columns(2) item-order(column-major)">
+<row role=label><cell>First <cell>Second <cell>Third
+
+<row><cell>1.1    <cell>1.2     <cell>1.3
+<row><cell>2.1    <cell>2.2     <cell>2.3
+<row><cell>3.1    <cell>3.2     <cell>3.3
+<row><cell>4.1    <cell>4.2     <cell>4.3
+<row><cell>5.1    <cell>5.2     <cell>5.3
+
+<row role=total><cell>Footer 1 <cell>Footer 2 <cell>Footer 3
+</table>
+
+<p>A table 3-up in colum-major order:
+
+<table id=t3ucm rend="borderAll columns(3) item-order(column-major)">
+<row role=label><cell>First <cell>Second <cell>Third
+
+<row><cell>1.1    <cell>1.2     <cell>1.3
+<row><cell>2.1    <cell>2.2     <cell>2.3
+<row><cell>3.1    <cell>3.2     <cell>3.3
+<row><cell>4.1    <cell>4.2     <cell>4.3
+<row><cell>5.1    <cell>5.2     <cell>5.3
+<row><cell>6.1    <cell>6.2     <cell>6.3
+<row><cell>7.1    <cell>7.2     <cell>7.3
+<row><cell>8.1    <cell>8.2     <cell>8.3
+</table>
+
 <p>A table 4-up in colum-major order:
 
 <table id=t4ucm rend="borderAll columns(4) item-order(column-major)">
@@ -424,6 +494,8 @@
 <row><cell>2.1    <cell>2.2     <cell>2.3
 <row><cell>3.1    <cell>3.2     <cell>3.3
 </table>
+
+
 
 
 <div2>

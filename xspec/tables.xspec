@@ -248,19 +248,19 @@
            <column/>
            <column/>
            <row>
-              <cell row="1" col="1">2</cell>
-              <cell row="1" col="2">7</cell>
-              <cell row="1" col="3">6</cell>
+              <cell row="1" col="1">1,1</cell>
+              <cell row="1" col="2">1,2</cell>
+              <cell row="1" col="3">1,3</cell>
            </row>
            <row>
-              <cell row="2" col="1">9</cell>
-              <cell row="2" col="2">5</cell>
-              <cell row="2" col="3">1</cell>
+              <cell row="2" col="1">2,1</cell>
+              <cell row="2" col="2">2,2</cell>
+              <cell row="2" col="3">2,3</cell>
            </row>
            <row>
-              <cell row="3" col="1">4</cell>
-              <cell row="3" col="2">3</cell>
-              <cell row="3" col="3">8</cell>
+              <cell row="3" col="1">3,1</cell>
+              <cell row="3" col="2">3,2</cell>
+              <cell row="3" col="3">3,3</cell>
            </row>
         </table>
       </x:context>
@@ -272,22 +272,22 @@
                   summary="A straightforward table to demonstrate tables in TEI">
               <tbody>
                  <tr>
-                    <td id="..." class="cell-left cell-top">2</td>
-                    <td id="..." class="cell-top">7</td>
-                    <td id="..." class="cell-right cell-top">6</td>
+                    <td id="..." class="cell-left cell-top">1,1</td>
+                    <td id="..." class="cell-top">1,2</td>
+                    <td id="..." class="cell-right cell-top">1,3</td>
                     <td class="cellDoubleUp">&nbsp;</td>
-                    <td id="..." class="cell-left cell-top cell-bottom">4</td>
-                    <td id="..." class="cell-top cell-bottom">3</td>
-                    <td id="..." class="cell-right cell-top cell-bottom">8</td>
+                    <td id="..." class="cell-left cell-top">3,1</td>
+                    <td id="..." class="cell-top">3,2</td>
+                    <td id="..." class="cell-right cell-top">3,3</td>
                  </tr>
                  <tr>
-                    <td id="..." class="cell-left cell-bottom">9</td>
-                    <td id="..." class="cell-bottom">5</td>
-                    <td id="..." class="cell-right cell-bottom">1</td>
+                    <td id="..." class="cell-left cell-bottom">2,1</td>
+                    <td id="..." class="cell-bottom">2,2</td>
+                    <td id="..." class="cell-right cell-bottom">2,3</td>
                     <td class="cellDoubleUp">&nbsp;</td>
-                    <td class="cellDummy"/>
-                    <td class="cellDummy"/>
-                    <td class="cellDummy"/>
+                    <td class="cell-left cell-bottom">&nbsp;</td>
+                    <td class="cell-bottom">&nbsp;</td>
+                    <td class="cell-right cell-bottom">&nbsp;</td>
                  </tr>
               </tbody>
            </table>
@@ -337,18 +337,18 @@
                     <td id="..." class="cell-top">7</td>
                     <td id="..." class="cell-right cell-top">6</td>
                     <td class="cellDoubleUp">&nbsp;</td>
-                    <td id="..." class="cell-left cell-top cell-bottom">4</td>
-                    <td id="..." class="cell-top cell-bottom">3</td>
-                    <td id="..." class="cell-right cell-top cell-bottom">8</td>
+                    <td id="..." class="cell-left cell-top">4</td>
+                    <td id="..." class="cell-top">3</td>
+                    <td id="..." class="cell-right cell-top">8</td>
                  </tr>
                  <tr>
                     <td id="..." class="cell-left cell-bottom">9</td>
                     <td id="..." class="cell-bottom">5</td>
                     <td id="..." class="cell-right cell-bottom">1</td>
                     <td class="cellDoubleUp">&nbsp;</td>
-                    <td class="cellDummy"/>
-                    <td class="cellDummy"/>
-                    <td class="cellDummy"/>
+                    <td class="cell-left cell-bottom">&nbsp;</td>
+                    <td class="cell-bottom">&nbsp;</td>
+                    <td class="cell-right cell-bottom">&nbsp;</td>
                  </tr>
               </tbody>
            </table>
@@ -362,7 +362,62 @@
         <table id="simple_table_2_with_headers"
                rend="summary(A straightforward table to demonstrate tables in TEI) class(verticalBorderInside) columns(2)"
                rows="3"
+               headrows="1"
+               cols="2">
+           <column/>
+           <column/>
+           <column/>
+           <row role="label">
+              <cell row="1" col="1">First</cell>
+              <cell row="1" col="2">Second</cell>
+           </row>
+           <row>
+              <cell row="2" col="1">2,1</cell>
+              <cell row="2" col="2">2,2</cell>
+           </row>
+           <row>
+              <cell row="3" col="1">3,1</cell>
+              <cell row="3" col="2">3,2</cell>
+           </row>
+        </table>
+      </x:context>
+      <x:expect label="will result in an HTML table with the table re-arranged in two columns, repeating the header">
+        <div xmlns="http://www.w3.org/1999/xhtml"
+             class="table"
+             id="simple_table_2_with_headers">
+           <table class="verticalBorderInside"
+                  summary="A straightforward table to demonstrate tables in TEI">
+              <thead>
+                 <tr class="label">
+                    <th id="..." class="cell-head-left cell-head-top cell-head-bottom">First</th>
+                    <th id="..." class="cell-head-right cell-head-top cell-head-bottom">Second</th>
+                    <td class="cellDoubleUp">&nbsp;</td>
+                    <th class="cell-head-left cell-head-top cell-head-bottom">First</th>
+                    <th class="cell-head-right cell-head-top cell-head-bottom">Second</th>
+                 </tr>
+              </thead>
+              <tbody>
+                 <tr>
+                    <td id="..." class="cell-left cell-bottom">2,1</td>
+                    <td id="..." class="cell-right cell-bottom">2,2</td>
+                    <td class="cellDoubleUp">&nbsp;</td>
+                    <td id="..." class="cell-left cell-bottom">3,1</td>
+                    <td id="..." class="cell-right cell-bottom">3,2</td>
+                 </tr>
+              </tbody>
+           </table>
+        </div>
+      </x:expect>
+   </x:scenario>
+
+
+   <x:scenario label="When rendering a simple table element in two columns (row-major) with headers and footers">
+      <x:context>
+        <table id="simple_table_2_with_headers"
+               rend="summary(A straightforward table to demonstrate tables in TEI) class(verticalBorderInside) columns(2)"
+               rows="3"
                headrows="0"
+               footrows="0"
                cols="3">
            <column/>
            <column/>
@@ -379,9 +434,13 @@
               <cell row="3" col="1">3</cell>
               <cell row="3" col="2">4</cell>
            </row>
+           <row role="total">
+              <cell row="4" col="1">4</cell>
+              <cell row="4" col="2">6</cell>
+           </row>
         </table>
       </x:context>
-      <x:expect label="will result in an HTML table with the table re-arranged in two columns, repeating the header">
+      <x:expect label="will result in an HTML table with the table re-arranged in two columns, repeating the header and placing the footer only in the right-most-column.">
         <div xmlns="http://www.w3.org/1999/xhtml"
              class="table"
              id="simple_table_2_with_headers">
@@ -401,10 +460,19 @@
                     <td id="..." class="cell-left cell-bottom">1</td>
                     <td id="..." class="cell-bottom">2</td>
                     <td class="cellDoubleUp">&nbsp;</td>
-                    <td id="..." class="cell-left cell-top cell-bottom">3</td>
-                    <td id="..." class="cell-top cell-bottom">4</td>
+                    <td id="..." class="cell-left cell-top">3</td>
+                    <td id="..." class="cell-top">4</td>
                  </tr>
               </tbody>
+              <tfoot>
+                 <tr class="total">
+                    <td class="cell-foot-left cell-foot-top cell-foot-bottom">&nbsp;</td>
+                    <td class="cell-foot-top cell-foot-bottom">&nbsp;</td>
+                    <td class="cellDoubleUp">&nbsp;</td>
+                    <td id="..." class="cell-foot-left cell-foot-top cell-foot-bottom">4</td>
+                    <td id="..." class="cell-foot-top cell-foot-bottom">6</td>
+                 </tr>
+              </tfoot>
            </table>
         </div>
       </x:expect>
@@ -450,18 +518,18 @@
                     <td id="..." class="cell-top">7</td>
                     <td id="..." class="cell-right cell-top">6</td>
                     <td class="cellDoubleUp">&nbsp;</td>
-                    <td id="..." class="cell-left cell-top cell-bottom">9</td>
-                    <td id="..." class="cell-top cell-bottom">5</td>
-                    <td id="..." class="cell-right cell-top cell-bottom">1</td>
+                    <td id="..." class="cell-left cell-top">9</td>
+                    <td id="..." class="cell-top">5</td>
+                    <td id="..." class="cell-right cell-top">1</td>
                  </tr>
                  <tr>
                     <td id="..." class="cell-left cell-bottom">4</td>
                     <td id="..." class="cell-bottom">3</td>
                     <td id="..." class="cell-right cell-bottom">8</td>
                     <td class="cellDoubleUp">&nbsp;</td>
-                    <td class="cellDummy"/>
-                    <td class="cellDummy"/>
-                    <td class="cellDummy"/>
+                    <td class="cell-left cell-bottom">&nbsp;</td>
+                    <td class="cell-bottom">&nbsp;</td>
+                    <td class="cell-right cell-bottom">&nbsp;</td>
                  </tr>
               </tbody>
            </table>

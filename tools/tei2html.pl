@@ -42,6 +42,10 @@ my $kwicVariants        = 1;
 my $kwicWords           = "";
 my $kwicNoCommonWords   = 0;
 
+my $txtBorderStyle      = 0;
+my $txtUseItalics       = 0;
+my $txtCenterTables     = 0;
+
 my $makeEpub            = 0;
 my $makeHeatMap         = 0;
 my $makeHtml            = 0;
@@ -110,6 +114,10 @@ GetOptions(
     'kwicmixup=s' => \$kwicMixup,
     'kwicvariants=i' => \$kwicVariants,
     'kwicnocommonwords' => \$kwicNoCommonWords,
+
+    'txtborderstyle=i' => \$txtBorderStyle,
+    'txtuseitalics=i' => \$txtUseItalics,
+    'txtcentertables=i' => \$txtCenterTables,
 
     'notranscription' => \$noTranscription,
     'notranscriptions' => \$noTranscription,
@@ -823,8 +831,16 @@ sub makeText($basename, $filename) {
     system ("perl $toolsdir/extractNotes.pl $transcribedFile > $concatNotesFile");
     removeFile($transcribedFile);
 
+    my $options = '';
+    $options .= $useUnicode == 1 ? ' -u ' : '';
+    $options .= $logLevel > 3 ? ' -v ' : '';
+    $options .= $txtBorderStyle != 0 ? " --borderstyle=$txtBorderStyle " : '';
+    $options .= $txtUseItalics != 0 ? " --useitalics=$txtUseItalics " : '';
+    $options .= $txtCenterTables != 0 ? " --centertables=$txtCenterTables " : '';
+    $options .= " -w $pageWidth ";
+
     my $stripTagsFile = makeTempFile('.txt');
-    system ("perl $toolsdir/tei2txt.pl " . ($useUnicode == 1 ? '-u ' : '') . ($logLevel > 3 ? '-v ' : '') . " -w $pageWidth $concatNotesFile > $stripTagsFile");
+    system ("perl $toolsdir/tei2txt.pl " . $options . " $concatNotesFile > $stripTagsFile");
     removeFile($concatNotesFile);
 
     if ($useUnicode == 1) {

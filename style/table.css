@@ -59,19 +59,23 @@ table.borderOutside .cell-head-top, table.borderOutside .cell-top {
     border-top: 2px solid black;
 }
 
+table.borderOutside .cell-foot-top {
+    border-top: 1px solid black;
+}
+
 table.borderOutside .cell-head-bottom {
     border-bottom: 1px solid black;
 }
 
-table.borderOutside .cell-bottom {
+table.borderOutside .cell-bottom, table.borderOutside .cell-foot-bottom {
     border-bottom: 2px solid black;
 }
 
-table.borderOutside .cell-left, table.borderOutside .cell-head-left {
+table.borderOutside .cell-left, table.borderOutside .cell-head-left, table.borderOutside .cell-foot-left {
     border-left: 2px solid black;
 }
 
-table.borderOutside .cell-right, table.borderOutside .cell-head-right {
+table.borderOutside .cell-right, table.borderOutside .cell-head-right, table.borderOutside .cell-foot-right  {
     border-right: 2px solid black;
 }
 
@@ -99,7 +103,15 @@ table.verticalBorderInside .cell-bottom {
     border-bottom: 2px solid black;
 }
 
-table.verticalBorderInside .cell-left, table.verticalBorderInside .cell-head-left {
+table.verticalBorderInside .cell-foot-bottom {
+    border-bottom: 2px solid black;
+}
+
+table.verticalBorderInside .cell-foot-top {
+    border-top: 1px solid black;
+}
+
+table.verticalBorderInside .cell-left, table.verticalBorderInside .cell-head-left, table.verticalBorderInside .cell-foot-left {
     border-left: 0 solid black;
 }
 
@@ -127,30 +139,34 @@ table.rtlBorderAll .cell-head-bottom {
     border-bottom: 1px solid black;
 }
 
-table.borderAll .cell-bottom, 
-table.rtlBorderAll .cell-bottom {
+table.borderAll .cell-bottom, table.borderAll .cell-foot-bottom, 
+table.rtlBorderAll .cell-bottom, table.rtlBorderAll .cell-foot-bottom {
     border-bottom: 2px solid black;
 }
 
 table.borderAll .cell-left, 
-table.borderAll .cell-head-left {
+table.borderAll .cell-head-left,
+table.borderAll .cell-foot-left {
     border-left: 2px solid black;
 }
 
 table.borderAll .cell-right, 
-table.borderAll .cell-head-right {
+table.borderAll .cell-head-right,
+table.borderAll .cell-foot-right {
     border-right: 2px solid black;
 }
 
 /* Special cases for RTL tables */
 
 table.rtlBorderAll .cell-left, 
-table.rtlBorderAll .cell-head-left {
+table.rtlBorderAll .cell-head-left,
+table.rtlBorderAll .cell-foot-left {
     border-right: 2px solid black;
 }
 
 table.rtlBorderAll .cell-right, 
-table.rtlBorderAll .cell-head-right {
+table.rtlBorderAll .cell-head-right,
+table.rtlBorderAll .cell-foot-right {
     border-left: 2px solid black;
 }
 
@@ -226,7 +242,7 @@ tr.borderAll td, tr.borderAll th, th.borderAll, td.noBorderAll {
     width: 1em;
 }
 
-.cellDummy {
+.cell-dummy {
     border-width: 0 !important;
 }
 

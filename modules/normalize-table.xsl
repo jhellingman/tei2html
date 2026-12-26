@@ -70,7 +70,7 @@
             <xsl:attribute name="rows" select="$cols"/>
             <xsl:attribute name="cols" select="$rows"/>
             <xsl:attribute name="rend" select="f:remove-rend-value($normalized-table/table/@rend, 'transpose')"/>
-            <xsl:copy-of select="$normalized-table/table/@*[not(name() = ('rows', 'headrows', 'cols', 'rend'))]"/>
+            <xsl:copy-of select="$normalized-table/table/@*[not(name() = ('rows', 'headrows', 'footrows', 'cols', 'rend'))]"/>
 
             <!-- create column objects for each row in the original table -->
             <xsl:for-each select="1 to $rows">
@@ -329,8 +329,9 @@
             <xsl:attribute name="cols" select="count(row[1]/cell)"/>
             <xsl:attribute name="rows" select="count(row) + $additionalRows"/>
 
-            <!-- Count heading rows only at top -->
+            <!-- Count heading rows only at top; footer rows only at bottom -->
             <xsl:attribute name="headrows" select="count(f:get-top-header-rows(.))"/>
+            <xsl:attribute name="footrows" select="count(f:get-bottom-footer-rows(.))"/>
 
             <xsl:apply-templates mode="normalize-table-final"/>
 
@@ -346,12 +347,20 @@
         <xsl:sequence select="$table/row[not(preceding-sibling::row[not(f:is-header-row(.))] or self::row[not(f:is-header-row(.))])]"/>
     </xsl:function>
 
+    <xsl:function name="f:get-bottom-footer-rows" as="element(row)*">
+        <xsl:param name="table" as="element(table)"/>
+        <xsl:sequence select="$table/row[not(following-sibling::row[not(f:is-footer-row(.))] or self::row[not(f:is-footer-row(.))])]"/>
+    </xsl:function>
 
     <xsl:function name="f:is-header-row" as="xs:boolean">
         <xsl:param name="row" as="element(row)"/>
         <xsl:sequence select="$row/@role = ('label', 'unit')"/>
     </xsl:function>
 
+    <xsl:function name="f:is-footer-row" as="xs:boolean">
+        <xsl:param name="row" as="element(row)"/>
+        <xsl:sequence select="$row/@role = ('total', 'average')"/>
+    </xsl:function>
 
     <xd:doc>
         <xd:short>Cleanup a cell as last phase of normalization.</xd:short>

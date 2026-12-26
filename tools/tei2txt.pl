@@ -43,35 +43,40 @@ if ($useItalics == 1) {
     $italicEnd = '';
 }
 
-#    0.                   1.           2.           3.           4.           5.           6.
+#    0.                   1.           2.           3.           4.           5.           6.          7.
 #
-#    No borders, just     +===+===+    =========    /=======\    =========    =========    =========
-#    three spaces         |   |   |    |   |   |    |   |   |                     |            |
-#    between columns      +---+---+    |---+---|    |---+---|                 ----+----        |
-#    (7: one space)       |   |   |    |   |   |    |   |   |    =========        |        =========
+#    No borders, just     +===+===+    =========    /=======\    =========    =========    =========   ====+====
+#    three spaces         |   |   |    |   |   |    |   |   |                     |            |           |
+#    between columns      +---+---+    |---+---|    |---+---|                 ----+----        |           |
+#    (8: one space)       |   |   |    |   |   |    |   |   |    =========        |        =========   ====+====
 #                         +===+===+    =========    \=======/                 =========
 #
 #
-#                          0       1       2       3       4       5       6       7       
+#                           0       1       2       3       4       5       6      7      8
 
-my @borderTopLeft       = ('',     '+=',   '==',   '/=',   '',     '',     '',     '');
-my @borderTopLine       = ('',     '=',    '=',    '=',    '=',    '=',    '=',    '');
-my @borderTopCross      = ('',     '=+=',  '===',  '===',  '===',  '===',  '===',  '');
-my @borderTopRight      = ('',     '=+',   '==',   '=\\',  '',     '',     '',     '');
+my @borderTopLeft        = ('',     '+=',   '==',   '/=',   '',     '',     '',    '',    '');
+my @borderTopLine        = ('',     '=',    '=',    '=',    '=',    '=',    '=',   '=',   '');
+my @borderTopCross       = ('',     '=+=',  '===',  '===',  '===',  '===',  '===', '=+=', '');
+my @borderTopRight       = ('',     '=+',   '==',   '=\\',  '',     '',     '',    '',    '');
 
-my @borderLeft          = ('',     '| ',   '| ',   '| ',   '',     '',     '',     '');
-my @borderLeftCross     = ('',     '+-',   '|-',   '|-',   '',     '',     '',     '');
-my @borderRight         = ('',     ' |',   ' |',   ' |',   '',     '',     '',     '');
-my @borderRightCross    = ('',     '-+',   '-|',   '-|',   '',     '',     '',     '');
+my @borderLeft           = ('',     '| ',   '| ',   '| ',   '',     '',     '',    '',    '');
+my @borderLeftCross      = ('',     '+-',   '|-',   '|-',   '',     '',     '',    '',    '');
+my @borderRight          = ('',     ' |',   ' |',   ' |',   '',     '',     '',    '',    '');
+my @borderRightCross     = ('',     '-+',   '-|',   '-|',   '',     '',     '',    '',    '');
 
-my @innerVertical       = ('   ',  ' | ',  ' | ',  ' | ',  '   ',  ' | ',  ' | ',  ' ');
-my @innerCross          = ('   ',  '-+-',  '-+-',  '-+-',  '   ',  '-+-',  '',     ' ');
-my @innerHorizontal     = ('',     '-',    '-',    '-',    '',     '-',    '',     '');
+my @borderLeftHeadCross  = ('',     '+-',   '|-',   '|-',   '',     '',     '',    '',    '');
+my @borderRightHeadCross = ('',     '-+',   '-|',   '-|',   '',     '',     '',    '',    '');
+my @innerHeadCross       = ('   ',  '-+-',  '-+-',  '-+-',  '   ',  '-+-',  '',    '-+-', ' ');
+my @innerHeadHorizontal  = ('',     '-',    '-',    '-',    '',     '-',    '',    '-',   '');
 
-my @borderBottomLeft    = ('',     '+=',   '==',   '\\=',  '',     '',     '',     '');
-my @borderBottomLine    = ('',     '=',    '=',    '=',    '=',    '=',    '=',    '');
-my @borderBottomCross   = ('',     '=+=',  '===',  '===',  '===',  '===',  '===',  '');
-my @borderBottomRight   = ('',     '=+',   '==',   '=/',   '',     '',     '',     '');
+my @innerVertical        = ('   ',  ' | ',  ' | ',  ' | ',  '   ',  ' | ',  ' | ', ' | ', ' ');
+my @innerCross           = ('   ',  '-+-',  '-+-',  '-+-',  '   ',  '-+-',  '',    '',    ' ');
+my @innerHorizontal      = ('',     '-',    '-',    '-',    '',     '-',    '',    '',    '');
+
+my @borderBottomLeft     = ('',     '+=',   '==',   '\\=',  '',     '',     '',    '',    '');
+my @borderBottomLine     = ('',     '=',    '=',    '=',    '=',    '=',    '=',   '=',   '');
+my @borderBottomCross    = ('',     '=+=',  '===',  '===',  '===',  '===',  '===', '=+=', '');
+my @borderBottomRight    = ('',     '=+',   '==',   '=/',   '',     '',     '',    '',    '');
 
 # $borderStyle = 6;
 # my @predefinedColumnWidths = (3, 5, 5, 10, 32);
@@ -479,12 +484,21 @@ sub parseTable($table, $tableId) {
         }
 
         if ($line =~ /<\/table>/) {
+
+            # Count header rows (<row role="label"> or <row role="unit">)
+            my $headerRows = countHeaderRows($table);
+
+            # Count header rows (<row role="total">)
+            my $footerRows = countFooterRows($table);
+
+            say STDERR "Header rows: " . $headerRows . "; footer rows: " . $footerRows if $verbose;
+
             my @result = handleTable($table);
             my @wrappedTable = sizeTableColumns($pageWidth - 1, $tableId, @result);
             if ($tableHead ne '') {
                 print handleLine($tableHead) . "\n\n";
             }
-            printTable(@wrappedTable);
+            printTable($headerRows, $footerRows, @wrappedTable);
             return;
         }
     }
@@ -511,6 +525,19 @@ sub handleTable($table) {
         push @result, [ handleRow($row) ];
     }
     return @result;
+}
+
+sub countHeaderRows($string) {
+    return countMatches($string, qr/<row\b.*?role=['"]?(label|unit)['"]?>/);
+}
+
+sub countFooterRows($string) {
+    return countMatches($string, qr/<row\b.*?role=['"]?(total)['"]?>/);
+}
+
+sub countMatches($string, $regex) {    
+    my $count = () = $string =~ /$regex/g;  
+    return $count;
 }
 
 sub handleRow($row) {
@@ -583,7 +610,7 @@ sub sizeTableColumns($finalWidth, $tableId, @rows) {
     my $totalArea = 1;  # initialized to 1 to avoid division by zero.
     my $columns = 0;
 
-    # Initialize column widths   
+    # Initialize column widths
     for my $i (0 .. $#rows) {
         my $cellCount = $#{$rows[$i]};
         if ($cellCount > $columns) {
@@ -624,7 +651,7 @@ sub sizeTableColumns($finalWidth, $tableId, @rows) {
         }
     }
 
-    # Find minimal width of table;    
+    # Find minimal width of table;
     my $minimalWidth = 0;
     for my $j (0 .. $columns) {
         my $addWidth = $minimalColumnWidths[$j];
@@ -669,7 +696,7 @@ sub sizeTableColumns($finalWidth, $tableId, @rows) {
         for my $j (0 .. $columns) {
             if ($fillFactor[$j] < 1.0 && $fillFactor[$j] < $worstFillFactor) {
                 $mostNeedy = $j;
-                $worstFillFactor = $fillFactor[$j];                
+                $worstFillFactor = $fillFactor[$j];
             }
         }
 
@@ -680,7 +707,7 @@ sub sizeTableColumns($finalWidth, $tableId, @rows) {
             # Give that column an extra space and recalculate fill factor
             $remainingWidth--;
             $finalColumnWidths[$mostNeedy]++;
-            
+
             if ($finalColumnWidths[$mostNeedy] >= $desiredColumnWidths[$mostNeedy]) {
                 $fillFactor[$mostNeedy] = 1.0;
             } else {
@@ -737,13 +764,13 @@ sub totalTableWidth(@columnWidths) {
     return $totalTableWidth;
 }
 
-sub printTable(@rows) {
+sub printTable($headerRows, $footerRows, @rows) {
 
     # Establish the width of each column and height of each row
     my @columnWidths = ();
     my @rowHeights = ();
 
-    # Initialize column widths   
+    # Initialize column widths
     my $columns = 0;
     for my $i (0 .. $#rows) {
         my $cellCount = $#{$rows[$i]};
@@ -806,7 +833,17 @@ sub printTable(@rows) {
             print $borderRight[$borderStyle];
             print "\n";
         }
-        if ($i < $#rows) {
+        if ($headerRows != 0 && $i == $headerRows - 1) {
+            if (length ($innerHeadHorizontal[$borderStyle]) > 0) {
+                printCenterSpacing($totalTableWidth);
+                printInnerHeadBorder(@columnWidths);
+            }
+        } elsif ($footerRows != 0 && $i == $#rows - $footerRows) {
+            if (length ($innerHeadHorizontal[$borderStyle]) > 0) {
+                printCenterSpacing($totalTableWidth);
+                printInnerHeadBorder(@columnWidths);
+            }
+        } elsif ($i < $#rows) {
             if (length ($innerHorizontal[$borderStyle]) > 0) {
                 printCenterSpacing($totalTableWidth);
                 printInnerBorder(@columnWidths);
@@ -903,6 +940,17 @@ sub printInnerBorder(@columnWidths) {
         for my $i (0 .. $#columnWidths) {
             print repeat($innerHorizontal[$borderStyle], $columnWidths[$i]);
             print $i < $#columnWidths ? $innerCross[$borderStyle] : $borderRightCross[$borderStyle];
+        }
+        print "\n";
+    }
+}
+
+sub printInnerHeadBorder(@columnWidths) {
+    if (length ($innerHeadHorizontal[$borderStyle]) > 0) {
+        print $borderLeftHeadCross[$borderStyle];
+        for my $i (0 .. $#columnWidths) {
+            print repeat($innerHeadHorizontal[$borderStyle], $columnWidths[$i]);
+            print $i < $#columnWidths ? $innerHeadCross[$borderStyle] : $borderRightHeadCross[$borderStyle];
         }
         print "\n";
     }

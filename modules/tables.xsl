@@ -6,11 +6,12 @@
 ]>
 <xsl:stylesheet version="3.0"
                 xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:html="http://www.w3.org/1999/xhtml"
                 xmlns:f="urn:stylesheet-functions"
                 xmlns:xd="http://www.pnp-software.com/XSLTdoc"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-                exclude-result-prefixes="f xd xs">
+                exclude-result-prefixes="f xd xs html">
 
     <xd:doc type="stylesheet">
         <xd:short>Stylesheet to translate the TEI table model to HTML tables.</xd:short>
@@ -147,14 +148,25 @@
             </xsl:if>
 
             <xsl:choose>
-                <!-- If a table starts with label or unit roles, use the thead and tbody elements in HTML. -->
-                <xsl:when test="row[1][f:is-header-row(.)]">
-                    <thead>
-                        <xsl:apply-templates select="*[not(preceding-sibling::row[not(f:is-header-row(.))] or self::row[not(f:is-header-row(.))])]"/>
-                    </thead>
+                <!-- If a table starts with label or unit roles, or ends with a total or average roles, use the thead, tbody, and tfoot elements in HTML. -->
+                <xsl:when test="row[1][f:is-header-row(.)] or row[last()][f:is-footer-row(.)]">
+                    <xsl:variable name="header-rows" select="f:get-header-rows(.)"/>
+                    <xsl:variable name="footer-rows" select="f:get-footer-rows(.)"/>
+                    <xsl:variable name="data-rows" select="row except ($header-rows | $footer-rows)"/>
+
+                    <xsl:if test="not(empty($header-rows))">
+                        <thead>
+                            <xsl:apply-templates select="$header-rows"/>
+                        </thead>
+                    </xsl:if>
                     <tbody>
-                        <xsl:apply-templates select="*[preceding-sibling::row[not(f:is-header-row(.))] or self::row[not(f:is-header-row(.))]]"/>
+                        <xsl:apply-templates select="$data-rows"/>
                     </tbody>
+                    <xsl:if test="not(empty($footer-rows))">
+                        <tfoot>
+                            <xsl:apply-templates select="$footer-rows"/>
+                        </tfoot>
+                    </xsl:if>                    
                 </xsl:when>
                 <xsl:otherwise>
                     <xsl:apply-templates/>
@@ -322,7 +334,8 @@
                 <li>the presence of a left or right brace as the content of a multi-row cell.</li>
                 <li>the position of the cell in the table; the following classes can appear:
                         for data-cells: <code>cell-top cell-right cell-bottom cell-left</code>;
-                        for header-cells: <code>cell-head-top cell-head-right cell-head-bottom cell-head-left</code>.</li>
+                        for header-cells: <code>cell-head-top cell-head-right cell-head-bottom cell-head-left</code>.
+                        for footer-cells: <code>cell-foot-top cell-foot-right cell-foot-bottom cell-foot-left</code>.</li>
             </ol>
         </xd:detail>
     </xd:doc>
@@ -394,23 +407,33 @@
         </xsl:if>
 
         <!-- A cell is considered part of the table header if it has a @role of label or unit. -->
-        <xsl:variable name="prefix" select="if (f:is-header-row(..)) then 'cell-head-' else 'cell-'"/>
+        <xsl:variable name="prefix" select="if (f:is-header-row(..)) then 'cell-head-' else if (f:is-footer-row(..)) then 'cell-foot-' else 'cell-'"/>
 
         <!-- Some stuff to determine this cell is at the bottom of a column in an N-up table. -->
         <xsl:variable name="parentTable" select="ancestor::table[1]"/>
         <xsl:variable name="column-count" as="xs:integer" select="xs:integer(f:if-null(f:rend-value($parentTable/@rend, 'columns'), 1))"/>
         <xsl:variable name="item-order" as="xs:string" select="f:rend-value($parentTable/@rend, 'item-order')"/>
+
         <xsl:variable name="row-count" as="xs:integer" select="f:count-data-rows($parentTable)"/>
         <xsl:variable name="header-count" as="xs:integer" select="f:count-header-rows($parentTable)"/>
-        <xsl:variable name="current-row" as="xs:integer" select="(if (@row) then xs:integer(@row) else count(../preceding-sibling::row)) - $header-count"/>
-        <xsl:variable name="rows-per-colum" select="ceiling($row-count div $column-count)"/>
+        <xsl:variable name="footer-count" as="xs:integer" select="f:count-footer-rows($parentTable)"/>
 
-        <xsl:variable name="is-bottom-cell" as="xs:boolean" select="if ($item-order = 'column-major') 
-            then $current-row > $row-count - $column-count
-            else $current-row mod $rows-per-colum = 0 "/>
+        <xsl:variable name="current-row" as="xs:integer" select="(if (@row) then xs:integer(@row) else count(../preceding-sibling::row)) - $header-count"/>
+        <xsl:variable name="rows-per-column" select="ceiling($row-count div $column-count)"/>
+
+        <xsl:variable name="is-bottom-cell" as="xs:boolean" select="$footer-count = 0 and (if ($item-order = 'column-major') 
+            then ceiling($current-row div $column-count) = $rows-per-column
+            else $current-row mod $rows-per-column = 0)"/>
         <xsl:variable name="is-top-cell" as="xs:boolean" select="$header-count = 0 and (if ($item-order = 'column-major') 
             then $current-row &lt;= $column-count
-            else ($current-row - 1) mod $rows-per-colum = 0)"/>
+            else ($current-row - 1) mod $rows-per-column = 0)"/>
+
+        <xsl:variable name="dummy-rows-to-add" select="if ($row-count mod $column-count = 0) then 0 else $column-count - ($row-count mod $column-count)"/>
+        <xsl:variable name="is-above-dummy-row" select="if ($dummy-rows-to-add > 0) then 
+            if ($item-order = 'column-major') 
+                then false()
+                else $current-row mod $rows-per-column != 0
+            else false()"/>
 
         <xsl:variable name="cols" select="if (@cols) then @cols else 1"/>
         <xsl:choose>
@@ -431,15 +454,19 @@
                 <xsl:if test="not(../preceding-sibling::row)"><xsl:text>cell-head-top </xsl:text></xsl:if>
                 <xsl:if test="not(../following-sibling::row[f:is-header-row(.)])"><xsl:text>cell-head-bottom </xsl:text></xsl:if>
             </xsl:when>
+            <xsl:when test="f:is-footer-row(..)">
+                <xsl:if test="not(../preceding-sibling::row[f:is-footer-row(.)])"><xsl:text>cell-foot-top </xsl:text></xsl:if>
+                <xsl:if test="not(../following-sibling::row)"><xsl:text>cell-foot-bottom </xsl:text></xsl:if>
+            </xsl:when>
             <xsl:otherwise>
                 <xsl:if test="$is-top-cell or not(../preceding-sibling::row)"><xsl:text>cell-top </xsl:text></xsl:if>
-                <xsl:if test="$is-bottom-cell or not(../following-sibling::row)"><xsl:text>cell-bottom </xsl:text></xsl:if>
+                <xsl:if test="not($is-above-dummy-row) and ($is-bottom-cell or not(../following-sibling::row))"><xsl:text>cell-bottom </xsl:text></xsl:if>
             </xsl:otherwise>
         </xsl:choose>
 
         <!-- Handle the case when a bottom cell is spanned -->
-        <xsl:if test="@rows &gt; 1  and @row + @rows - 1 = ../../@headrows"><xsl:value-of select="$prefix"/><xsl:text>bottom </xsl:text></xsl:if>
-        <xsl:if test="@rows &gt; 1  and @row + @rows - 1 = ../../@rows"><xsl:value-of select="$prefix"/><xsl:text>bottom </xsl:text></xsl:if>
+        <xsl:if test="@rows &gt; 1 and @row + @rows - 1 = ../../@headrows"><xsl:value-of select="$prefix"/><xsl:text>bottom </xsl:text></xsl:if>
+        <xsl:if test="@rows &gt; 1 and @row + @rows - 1 = ../../@rows"><xsl:value-of select="$prefix"/><xsl:text>bottom </xsl:text></xsl:if>
     </xsl:template>
 
 
@@ -487,17 +514,6 @@
     </xsl:function>
 
 
-    <xsl:function name="f:is-header-row" as="xs:boolean">
-        <xsl:param name="row" as="element(row)"/>
-        <xsl:sequence select="$row/@role = ('label', 'unit')"/>
-    </xsl:function>
-
-    <xsl:function name="f:is-sum-cell" as="xs:boolean">
-        <xsl:param name="cell" as="element(cell)"/>
-        <xsl:sequence select="$cell/@role = ('sum', 'subtr', 'avg', 'sumCurrency', 'sumDecimal', 'sumFraction', 'sumSterling', 'sumPeso')"/>
-    </xsl:function>
-
-
     <xd:doc>
         <xd:short>N-up a table.</xd:short>
         <xd:detail>
@@ -517,11 +533,14 @@
 
         <!-- Get labels and units first (simplified model, see templates dealing with a normal-table for more complex situation). -->
         <xsl:variable name="headers" select="f:get-header-rows(.)"/>
+        <xsl:variable name="footers" select="f:get-footer-rows(.)"/>
 
         <!-- Get remainder of data  -->
+        <xsl:variable name="data-rows" select="f:get-data-rows(.)"/>
         <xsl:variable name="rows" select="f:get-data-rows(.)"/>
         <xsl:variable name="original-row-count" select="count($rows)"/>
         <xsl:variable name="new-row-count" select="ceiling($original-row-count div $n)"/>
+        <xsl:variable name="remainder-row-count" select="if ($original-row-count mod $n = 0) then 0 else $n - $original-row-count mod $n"/>
         <xsl:variable name="original-col-count" select="@cols"/>
         <xsl:variable name="new-col-count" select="$original-col-count * $n"/>
 
@@ -596,8 +615,11 @@
                                 <xsl:if test="count(current-group()) &lt; $n">
                                     <xsl:for-each select="1 to $n - count(current-group())">
                                         <td class="cellDoubleUp">&nbsp;</td>
-                                        <xsl:for-each select="1 to $original-col-count">
-                                            <td class="cellDummy"/>
+                                        <xsl:for-each select="$data-rows[last()]/cell">
+                                            <xsl:variable name="cellHtml">
+                                                <xsl:apply-templates select="."/>
+                                            </xsl:variable>
+                                            <xsl:copy-of select="f:copy-html-cells-without-content($cellHtml)"/>
                                         </xsl:for-each>
                                     </xsl:for-each>
                                 </xsl:if>
@@ -613,6 +635,7 @@
                         </xsl:if>
 
                         <xsl:for-each-group select="$rows" group-by="(position() - 1) mod $new-row-count">
+                            <xsl:variable name="position" select="position()"/>
                             <tr>
                                 <!-- <td><xsl:value-of select="'pos: ' || position() || ' cnt: ' || $new-row-count || ' mod: ' || (position() - 1) mod $new-row-count"/></td> -->
                                 <xsl:for-each select="current-group()/cell">
@@ -624,11 +647,15 @@
                                 </xsl:for-each>
 
                                 <!-- Ensure result table is rectangular -->
-                                <xsl:if test="count(current-group()) &lt; $n">
-                                    <xsl:for-each select="1 to $n - count(current-group())">
+                                <xsl:variable name="current-group-size" select="count(current-group())"/>
+                                <xsl:if test="$current-group-size &lt; $n">                                    
+                                    <xsl:for-each select="1 to $n - $current-group-size">
                                         <td class="cellDoubleUp">&nbsp;</td>
-                                        <xsl:for-each select="1 to $original-col-count">
-                                            <td class="cellDummy"/>
+                                        <xsl:for-each select="$data-rows[$position]/cell">
+                                            <xsl:variable name="cellHtml">
+                                                <xsl:apply-templates select="."/>
+                                            </xsl:variable>
+                                            <xsl:copy-of select="f:copy-html-cells-without-content($cellHtml)"/>
                                         </xsl:for-each>
                                     </xsl:for-each>
                                 </xsl:if>
@@ -637,9 +664,73 @@
                     </xsl:otherwise>
                 </xsl:choose>
             </tbody>
+
+            <xsl:if test="$footers">
+                <!-- Insert empty cells n - 1 times; place the footer only in the last column -->
+                <tfoot>
+                    <xsl:for-each select="1 to count($footers)">
+                        <xsl:variable name="footerRow" select="."/>
+                        <tr>
+                            <xsl:if test="f:determine-row-class($footers[$footerRow]) != ''">
+                                <xsl:attribute name="class"><xsl:value-of select="f:determine-row-class($footers[$footerRow])"/></xsl:attribute>
+                            </xsl:if>
+
+                            <xsl:for-each select="1 to $n">
+                                <xsl:variable name="i" select="."/>
+
+                                <xsl:for-each select="$footers[$footerRow]/cell">
+                                    <!-- Insert a dummy cell between doubled-up columns (dummy cell should be td!) -->
+                                    <xsl:if test="$i &gt; 1 and position() = 1">
+                                        <td class="cellDoubleUp">&nbsp;</td>
+                                    </xsl:if>
+                                    <!-- Repeat emptied cells, except for the last; prevent duplication of ids by stripping them from these emptied cells. -->
+                                    <xsl:variable name="cellHtml">
+                                        <xsl:apply-templates select="."/>
+                                    </xsl:variable>
+                                    <xsl:copy-of select="if ($i = $n) then $cellHtml else f:copy-html-cells-without-content($cellHtml)"/>
+                                </xsl:for-each>
+                            </xsl:for-each>
+                        </tr>
+                    </xsl:for-each>
+                </tfoot>
+            </xsl:if>
         </table>
     </xsl:template>
     
+
+    <xsl:function name="f:copy-html-cells-without-content">
+        <xsl:param name="nodes"/>
+        <xsl:apply-templates select="$nodes" mode="copy-html-cells-without-content"/>
+    </xsl:function>
+
+    <xsl:template match="/" mode="copy-html-cells-without-content">
+        <xsl:apply-templates mode="copy-html-cells-without-content"/>
+    </xsl:template>
+
+    <xsl:template match="@id" mode="copy-html-cells-without-content"/>
+
+    <xsl:template match="@*" mode="copy-html-cells-without-content">
+        <xsl:copy/>
+    </xsl:template>
+
+    <xsl:template match="@class" mode="copy-html-cells-without-content">
+        <xsl:variable name="class" select="normalize-space(replace(., 'cell-top', ''))"/>
+        <xsl:if test="$class">
+            <xsl:attribute name="class" select="$class"/>
+        </xsl:if>
+    </xsl:template>
+
+    <xsl:template match="html:td | html:th" mode="copy-html-cells-without-content">
+        <xsl:copy>
+            <xsl:apply-templates select="@*" mode="copy-html-cells-without-content"/>
+            <xsl:text>&nbsp;</xsl:text>            
+        </xsl:copy>
+    </xsl:template>
+
+    <xsl:template match="node()" mode="copy-html-cells-without-content"/>
+
+
+
     <xsl:function name="f:get-header-rows" as="element(row)*">
         <xsl:param name="table" as="element(table)"/>
         <xsl:sequence select="$table/row[not(preceding-sibling::row[not(f:is-header-row(.))] or self::row[not(f:is-header-row(.))])]"/>
@@ -651,8 +742,8 @@
     </xsl:function>
 
     <xsl:function name="f:get-data-rows" as="element(row)*">
-        <xsl:param name="table" as="element(table)"/>
-        <xsl:sequence select="$table/row[preceding-sibling::row[not(f:is-header-row(.))] or self::row[not(f:is-header-row(.))]]"/>
+        <xsl:param name="table" as="element(table)"/>       
+        <xsl:sequence select="$table/row except (f:get-header-rows($table) | f:get-footer-rows($table))"/>
     </xsl:function>
 
     <xsl:function name="f:count-data-rows" as="xs:integer">
@@ -660,9 +751,39 @@
         <xsl:sequence select="if ($table/@rows and $table/@headrows) then xs:integer($table/@rows - $table/@headrows) else count(f:get-data-rows($table))"/>
     </xsl:function>
 
+    <xsl:function name="f:get-footer-rows" as="element(row)*">
+        <xsl:param name="table" as="element(table)"/>
+        <xsl:sequence select="$table/row[not(following-sibling::row[not(f:is-footer-row(.))] or self::row[not(f:is-footer-row(.))])]"/>
+    </xsl:function>
+
+    <xsl:function name="f:count-footer-rows" as="xs:integer">
+        <xsl:param name="table" as="element(table)"/>
+        <xsl:sequence select="if ($table/@footrows) then xs:integer($table/@footrows) else count(f:get-footer-rows($table))"/>
+    </xsl:function>
+
     <xsl:function name="f:is-nested-table" as="xs:boolean">
         <xsl:param name="table" as="element(table)"/>
         <xsl:sequence select="if ($table/ancestor::table) then true() else false()"/>
+    </xsl:function>
+
+    <xsl:function name="f:is-header-row" as="xs:boolean">
+        <xsl:param name="row" as="element(row)"/>
+        <xsl:sequence select="$row/@role = ('label', 'unit')"/>
+    </xsl:function>
+
+    <xsl:function name="f:is-footer-row" as="xs:boolean">
+        <xsl:param name="row" as="element(row)"/>
+        <xsl:sequence select="$row/@role = ('total', 'average')"/>
+    </xsl:function>
+
+    <xsl:function name="f:is-data-row" as="xs:boolean">
+        <xsl:param name="row" as="element(row)"/>
+        <xsl:sequence select="not(f:is-header-row($row) or f:is-footer-row($row))"/>
+    </xsl:function>
+
+    <xsl:function name="f:is-sum-cell" as="xs:boolean">
+        <xsl:param name="cell" as="element(cell)"/>
+        <xsl:sequence select="$cell/@role = ('sum', 'subtr', 'avg', 'sumCurrency', 'sumDecimal', 'sumFraction', 'sumSterling', 'sumPeso')"/>
     </xsl:function>
 
 </xsl:stylesheet>
