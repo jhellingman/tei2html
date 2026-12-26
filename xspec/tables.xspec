@@ -6,6 +6,7 @@
 ]>
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
                xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               xmlns:img="http://www.gutenberg.ph/2006/schemas/imageinfo"
                stylesheet="test-tei2html.xsl"
                version="3.0">
 
@@ -17,7 +18,7 @@
 
     <x:param name="imageInfo">
         <imageInfo>
-            <img:images xmlns:img="http://www.gutenberg.ph/2006/schemas/imageinfo">
+            <img:images>
                 <img:image path="images/lbrace2.png" filesize="166" filedate="2018-12-16 12:14:56" width="12px" height="40px"/>
                 <img:image path="images/rbrace2.png" filesize="166" filedate="2018-12-16 12:14:56" width="12px" height="40px"/>
             </img:images>
