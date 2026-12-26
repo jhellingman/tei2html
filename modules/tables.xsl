@@ -193,7 +193,7 @@
 
     <xsl:template mode="fix-table-caption" match="head">
         <p>
-            <xsl:variable name="class" select="if (f:rend-value(../@rend, 'align') = 'center') then 'aligncenter' else '' || 'tableCaption'"/>
+            <xsl:variable name="class" select="'tableCaption' || (if (f:rend-value(../@rend, 'align') = 'center') then ' aligncenter' else '')"/>
             <xsl:copy-of select="f:set-class-attribute-with(., $class)"/>
             <xsl:copy-of select="f:set-lang-id-attributes(.)"/>
             <xsl:apply-templates/>
@@ -748,7 +748,13 @@
 
     <xsl:function name="f:count-data-rows" as="xs:integer">
         <xsl:param name="table" as="element(table)"/>
-        <xsl:sequence select="if ($table/@rows and $table/@headrows) then xs:integer($table/@rows - $table/@headrows) else count(f:get-data-rows($table))"/>
+        <xsl:sequence select="if ($table/@rows and $table/@headrows and $table/@footrows)
+            then xs:integer($table/@rows - ($table/@headrows + $table/@footrows))
+            else if ($table/@rows and $table/@headrows)
+                 then xs:integer($table/@rows - $table/@headrows)
+                 else if ($table/@rows and $table/@footrows)
+                      then xs:integer($table/@rows - $table/@footrows)
+                      else count(f:get-data-rows($table))"/>
     </xsl:function>
 
     <xsl:function name="f:get-footer-rows" as="element(row)*">
