@@ -564,7 +564,7 @@
            <table summary="A table with a left brace">
               <tr id="...">
                  <td id="..." rowspan="2" class="rowspan leftbrace cell-left cell-top cell-bottom">
-                    <img src="images/lbrace2.png" alt="..." width="12" height="40" />
+                    <img src="images/lbrace2.png" class="dark-mode-invertable" alt="..." width="12" height="40" />
                  </td>
                  <td id="..." class="cell-right cell-top">1</td>
               </tr>
@@ -603,7 +603,7 @@
               <tr id="...">
                  <td id="..." class="cell-left cell-top">1</td>
                  <td id="..." rowspan="2" class="rowspan rightbrace cell-right cell-top cell-bottom">
-                    <img src="images/rbrace2.png" alt="..." width="12" height="40" />
+                    <img src="images/rbrace2.png" class="dark-mode-invertable" alt="..." width="12" height="40" />
                  </td>
               </tr>
               <tr id="...">
