@@ -1049,7 +1049,7 @@ tr.borderAll td, tr.borderAll th, th.borderAll, td.noBorderAll {
  width: 1em;
 }
 
-.cellDummy {
+.cell-dummy {
  border-width: 0 !important;
 }
 

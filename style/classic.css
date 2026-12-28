@@ -1,11 +1,11 @@
 
 body {
-    background: #FFFFFF;
+    background: var(--background-color);
     font-family: serif;
 }
 
 body, a.hidden {
-    color: black;
+    color: var(--body-text-color);
 }
 
 h1, h2, .h1, .h2 {
@@ -25,15 +25,15 @@ p.byline {
 }
 
 .figureHead, .noteRef, .pseudoNoteRef, .marginnote, .right-marginnote, p.legend, .verseNum {
-    color: #660000;
+    color: var(--note-marker-text-color);
 }
 
 .rightnote, .pageNum, .lineNum, .pageNum a {
-    color: #666666;
+    color: var(--page-number-text-color);
 }
 
 a.hidden:hover, a.noteRef:hover, a.pseudoNoteRef:hover {
-    color: red;
+    color: var(--link-hover-text-color);
 }
 
 h1, h2, h3, h4, h5, h6 {

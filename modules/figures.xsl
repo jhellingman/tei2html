@@ -215,6 +215,12 @@
         <xsl:copy-of select="f:output-image-tag($file, $alt, '', '')"/>
     </xsl:function>
 
+    <xsl:function name="f:output-image-with-class">
+        <xsl:param name="file" as="xs:string"/>
+        <xsl:param name="alt" as="xs:string"/>
+        <xsl:param name="class" as="xs:string"/>
+        <xsl:copy-of select="f:output-image-tag($file, $alt, '', $class)"/>
+    </xsl:function>
 
     <xsl:function name="f:output-image">
         <xsl:param name="node" as="element()"/>

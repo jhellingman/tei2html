@@ -747,6 +747,11 @@ sub makeHtmlCommon($basename, $xmlFile, $htmlFile, $xsltFile) {
     } else {
         push (@commands, "perl $toolsdir/cleanHtml.pl");
     }
+    if (getBooleanSetting('pg.compliant')) {
+        warn("Stripping modern CSS from HTML");
+        push (@commands, "perl $toolsdir/resolve-css-vars.pl");
+    }
+    
     executeCommandPipeline($xmlFile, $htmlFile, @commands);
 }
 
@@ -796,6 +801,11 @@ sub makeEpub($basename, $xmlFile) {
     copyFonts('epub/fonts');
 
     system ("$saxon $xmlFile $xsldir/tei2epub.xsl $saxonParameters basename=\"$basename\" epubversion=\"$epubVersion\" > $tmpFile");
+    
+    # remove modern CSS from the generated CSS file.
+    my $tmpCSS = makeTempFile('.css');
+    system ("perl -S resolve-css-vars.pl \"epub/$basename.css\" > $tmpCSS");
+    move($tmpCSS, "epub/$basename.css") or die "Move failed: $!";
 
     removeFile($epubFile);
     chdir 'epub';
@@ -1250,27 +1260,40 @@ sub collectImageInfo {
 # determineAtSize -- read the scale factor from tei2html.config.
 #
 sub determineAtSize {
+    my $scale = getSetting('images.scale', 1);
+    return round(1.0/$scale);
+}
+
+
+#
+# getSetting -- read a value from tei2html.config.
+#
+sub getSetting($name, $default) {
     if (!-e 'tei2html.config') {
-        return 1;
+        return $default;
     }
 
-    my $scale = 1;
+    my $value = '';
 
     # Use eval, so we can recover from fatal parse errors in XML:XPath.
     eval {
         my $xpath = XML::XPath->new(filename => 'tei2html.config');
-        my $scaleNode = $xpath->find('/tei2html.config/images.scale');
-        $scale = $scaleNode->string_value();
+        my $node = $xpath->find("/tei2html.config/$name");
+        $value = $node->string_value();
         $xpath->cleanup();
         1;
     } or do {
         error("Problem parsing tei2html.config.");
     };
-    if ($scale eq '') {
-        $scale = 1;
+    if ($value eq '') {
+        $value = $default;
     }
+    return $value;
+}
 
-    return round(1.0/$scale);
+sub getBooleanSetting($name) {
+    my $setting = getSetting($name, 'false');
+    return lc($setting) eq 'true' || lc($setting) eq 'yes';
 }
 
 
