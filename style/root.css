@@ -7,7 +7,7 @@
     --ad-text-color:                        inherit;        /* color of text in advertisements in the original work */
     --tn-background-color:                  #DDDEEE;        /* background color for elements added by the transcriber (e.g. notes, new colophon, added table-of-contents, etc.) */
     --tn-text-color:                        inherit;        /* color of text in transcriber notes */
-    --pg-smallprint-text-color:             #666666;        /* color of text in PG smallprint section */
+    --pg-smallprint-text-color:             #666666;        /* color of text in PG small-print section */
    
     --body-text-color:                      inherit;        /* color of the body text */
     --header-text-color:                    inherit;        /* color of division headers */
@@ -48,7 +48,7 @@
         --page-number-text-color:               #a0a0a0;
     }
 
-    img.dark-mode-invertable {
+    img.dark-mode-invertible {
         filter: invert(1) hue-rotate(180deg);
     }
 }

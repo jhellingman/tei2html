@@ -83,6 +83,8 @@
                 <head>
                     <title>Title - titleStmt</title>
                     <meta name="generator" content="tei2html.xsl, see https://github.com/jhellingman/tei2html" />
+                    <meta name="viewport" content="width=device-width, initial-scale=1" />
+                    <meta name="color-scheme" content="light dark" />
                     <meta name="author" content="Author - 1 - titleStmt" />
                     <meta name="author" content="Author - 2 - titleStmt" />
                     <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/" />
@@ -134,6 +136,8 @@
                 <head>
                     <title>Minimal TEI Document</title>
                     <meta name="generator" content="tei2html.xsl, see https://github.com/jhellingman/tei2html"/>
+                    <meta name="viewport" content="width=device-width, initial-scale=1" />
+                    <meta name="color-scheme" content="light dark" />
                     <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"/>
                     <meta name="DC.Title" content="Minimal TEI Document"/>
                     <meta name="DC.Language" content="en"/>

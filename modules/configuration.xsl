@@ -108,7 +108,7 @@
             <facsimile.enable>false</facsimile.enable>                      <!-- Output section with and links to facsimile images if required information is present. -->
             <facsimile.wrapper.enable>true</facsimile.wrapper.enable>       <!-- Generate HTML wrapper files for the images, and link to these instead of to the image. -->
             <facsimile.path>page-images</facsimile.path>                    <!-- Path where the HTML wrapper files will be generated. -->
-            <facsimile.target></facsimile.target>                           <!-- Value of the target attribute of generated links in HTML (leave empty for default; _blank, _top, _parent, _self). -->
+            <facsimile.target/>                                             <!-- Value of the target attribute of generated links in HTML (leave empty for default; _blank, _top, _parent, _self). -->
 
             <notes.foot.returnArrow>true</notes.foot.returnArrow>           <!-- Place a small up-arrow at the end of a footnote to return to the source location in the text. -->
             <notes.foot.counter>chapter</notes.foot.counter>                <!-- At what level to count footnotes, possible values: chapter or text. -->
@@ -118,7 +118,7 @@
 
             <table.sum.overline>true</table.sum.overline>                   <!-- Surround the content of a cell with @role='sum' (or other aggregate roles) with a span to produce an overline -->
 
-            <images.path></images.path>                                     <!-- Prefix of path to images, relative to the HTML file -->
+            <images.path/>                                                  <!-- Prefix of path to images, relative to the HTML file -->
             <images.include>true</images.include>                           <!-- Include images in the generated output. -->
             <images.requireInfo>true</images.requireInfo>                   <!-- Require image-info to be present for an image (otherwise they won't be included in output). -->
             <images.fileFromId>true</images.fileFromId>                     <!-- Derive the image file name from the id given (i.e. ./<path>/<id>.jpg is assumed). -->
@@ -126,7 +126,7 @@
             <images.maxSize>100</images.maxSize>                            <!-- Warn if image is larger than this number of kilobytes. -->
             <images.maxWidth>720</images.maxWidth>                          <!-- Warn if image is wider than this number of pixels (after applying images.scale). -->
             <images.maxHeight>720</images.maxHeight>                        <!-- Warn if image is taller than this number of pixels (after applying images.scale). -->
-            <images.defaultHeadPosition></images.defaultHeadPosition>       <!-- Place to position the head: (leave empty for default; top, bottom) -->
+            <images.defaultHeadPosition/>                                   <!-- Place to position the head: (leave empty for default; top, bottom) -->
 
             <aria.enable>false</aria.enable>                                <!-- Enable the generation of ARIA attributes on certain elements. -->
 
@@ -164,7 +164,7 @@
             <css.frakturFont>Walbaum-Fraktur</css.frakturFont>              <!-- The font to use when font(fraktur) is specified. -->
             <css.blackletterFont>UnifrakturMaguntia</css.blackletterFont>   <!-- The font to use when font(blackletter) is specified. -->
 
-            <rendition.id.prefix></rendition.id.prefix>                     <!-- Prefix used for rendition IDs. -->
+            <rendition.id.prefix/>                                          <!-- Prefix used for rendition IDs. -->
 
             <colophon.showEditDistance>true</colophon.showEditDistance>     <!-- Show the Levenshtein edit distance in the list of corrections made in the colophon. -->
             <colophon.showCorrections>true</colophon.showCorrections>       <!-- Show a list of corrections in the colophon. -->
