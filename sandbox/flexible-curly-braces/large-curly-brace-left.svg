@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <style>
+        :root { color-scheme: light dark; }
+        .brace { fill: white; }
+    </style>
+
+    <!-- 1. Top Tip -->
+    <svg x="0" y="0" width="20" height="20" viewBox="0 0 20 20">
+        <path class="brace" d="M 20,0 C 11,0 8,5 8,14 L 8,20 L 12,20 L 12,14 C 12,7 14,3 20,3 Z" />
+    </svg>
+
+    <!-- 2. Upper Stem -->
+    <svg x="0" y="20" width="20" height="50%" overflow="hidden">
+        <rect class="brace" x="8" y="-34" width="4" height="100%" />
+    </svg>
+
+    <!-- 3. Middle Point -->
+    <svg x="0" y="50%" width="20" height="28" viewBox="0 14 20 28" overflow="visible">
+        <path class="brace" d="M 8,0 L 8,4 C 8,9 5,12 0,13 L 0,15 C 5,16 8,19 8,24 L 8,28 L 12,28 L 12,24 C 12,18 9,15 4,14 C 9,13 12,10 12,4 L 12,0 Z" />
+    </svg>
+
+    <!-- 4. Lower Stem -->
+    <svg x="0" y="50%" width="20" height="50%" overflow="hidden">
+        <svg x="0" y="14" width="20" height="100%" overflow="hidden">
+            <rect class="brace" x="8" y="-34" width="4" height="100%" />
+        </svg>
+    </svg>
+
+    <!-- 5. Bottom Tip -->
+    <svg x="0" y="100%" width="20" height="20" viewBox="0 20 20 20" overflow="visible">
+        <path class="brace" d="M 8,0 L 8,6 C 8,15 11,20 20,20 L 20,17 C 14,17 12,13 12,6 L 12,0 Z" />
+    </svg>
+</svg>

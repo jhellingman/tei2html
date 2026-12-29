@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stretchable Curly Braces Demo</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: Canvas;
+            color: CanvasText;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        /* Controls Bar */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border: 1px solid color-mix(in srgb, CanvasText 20%, transparent);
+            border-radius: 8px;
+            background: color-mix(in srgb, CanvasText 4%, Canvas);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            border: 1px solid color-mix(in srgb, CanvasText 30%, transparent);
+            background: Canvas;
+            color: CanvasText;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: color-mix(in srgb, CanvasText 10%, Canvas);
+        }
+
+        /* 3x3 Grid Layout Surrounding the Resizable Box */
+        .brace-grid {
+            display: inline-grid;
+            grid-template-columns: 20px minmax(0, auto) 20px;
+            grid-template-rows: 20px minmax(0, auto) 20px;
+            gap: 6px;
+            align-items: stretch;
+            justify-items: stretch;
+        }
+
+        .brace-top,
+        .brace-bottom {
+            min-width: 0;
+        }
+
+        .brace-left,
+        .brace-right {
+            min-height: 0;
+        }
+
+        /* Place each brace in its grid cell */
+        .brace-top {
+            grid-column: 2;
+            grid-row: 1;
+            width: 100%;
+            height: 20px;
+            display: block;
+        }
+
+        .brace-bottom {
+            grid-column: 2;
+            grid-row: 3;
+            width: 100%;
+            height: 20px;
+            display: block;
+        }
+
+        .brace-left {
+            grid-column: 1;
+            grid-row: 2;
+            width: 20px;
+            height: 100%;
+            display: block;
+        }
+
+        .brace-right {
+            grid-column: 3;
+            grid-row: 2;
+            width: 20px;
+            height: 100%;
+            display: block;
+        }
+
+        /* Resizable Content Box */
+        .content-box {
+            grid-column: 2;
+            grid-row: 2;
+            width: 260px;
+            height: 160px;
+            min-width: 80px;
+            min-height: 80px;
+            resize: both;
+            overflow: auto;
+            border: 1px dashed color-mix(in srgb, CanvasText 35%, transparent);
+            border-radius: 6px;
+            padding: 1rem;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: color-mix(in srgb, CanvasText 3%, Canvas);
+        }
+
+        .dimensions {
+            font-family: monospace;
+            font-size: 0.9rem;
+            opacity: 0.75;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Interactive Controls -->
+<div class="controls">
+    <div class="control-group">
+        <label for="widthSlider">Width:</label>
+        <input type="range" id="widthSlider" min="80" max="600" value="260" />
+    </div>
+
+    <div class="control-group">
+        <label for="heightSlider">Height:</label>
+        <input type="range" id="heightSlider" min="80" max="500" value="160" />
+    </div>
+
+    <button id="themeBtn" type="button">Toggle Light / Dark</button>
+</div>
+
+<!-- 4-Sided Brace Stage -->
+<div class="brace-grid">
+    <img src="curly-brace-top.svg" alt="Top curly brace" class="brace-top" />
+    <img src="curly-brace-left.svg" alt="Left curly brace" class="brace-left" />
+
+    <div class="content-box" id="box">
+        <strong>Drag bottom-right corner</strong>
+        <span>or use the sliders above</span>
+        <span class="dimensions" id="dimLabel">260px × 160px</span>
+    </div>
+
+    <img src="curly-brace-right.svg" alt="Right curly brace" class="brace-right" />
+    <img src="curly-brace-bottom.svg" alt="Bottom curly brace" class="brace-bottom" />
+</div>
+
+<script>
+    const box = document.getElementById('box');
+    const widthSlider = document.getElementById('widthSlider');
+    const heightSlider = document.getElementById('heightSlider');
+    const dimLabel = document.getElementById('dimLabel');
+    const themeBtn = document.getElementById('themeBtn');
+
+    // Sync sliders -> box size
+    widthSlider.addEventListener('input', () => {
+        box.style.width = `${widthSlider.value}px`;
+    });
+
+    heightSlider.addEventListener('input', () => {
+        box.style.height = `${heightSlider.value}px`;
+    });
+
+    // Sync manual drag-resize -> sliders & label
+    const observer = new ResizeObserver(() => {
+        const w = Math.round(box.offsetWidth);
+        const h = Math.round(box.offsetHeight);
+        widthSlider.value = w;
+        heightSlider.value = h;
+        dimLabel.textContent = `${w}px × ${h}px`;
+    });
+    observer.observe(box);
+
+    // Toggle color-scheme on root so both page and external SVGs update
+    let isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    themeBtn.addEventListener('click', () => {
+        isDark = !isDark;
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    });
+</script>
+
+</body>
+</html>

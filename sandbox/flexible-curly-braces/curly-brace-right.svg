@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <style>
+        :root { color-scheme: light dark; }
+        .brace { fill: CanvasText; }
+    </style>
+
+    <!-- 1. Top Tip (8px) -->
+    <svg x="0" y="0" width="12" height="8" viewBox="0 0 12 8">
+        <path class="brace" d="M 0,0 C 5,0 7,2 7,6 L 7,8 L 5,8 L 5,6 C 5,3 3.5,1.5 0,1.5 Z" />
+    </svg>
+
+    <!-- 2. Upper Stem -->
+    <svg x="0" y="8" width="12" height="50%" overflow="hidden">
+        <rect class="brace" x="5" y="-13" width="2" height="100%" />
+    </svg>
+
+    <!-- 3. Middle Point (10px) -->
+    <svg x="0" y="50%" width="12" height="10" viewBox="0 5 12 10" overflow="visible">
+        <path class="brace" d="M 7,0 L 7,1.5 C 7,3.5 9,4.5 12,4.5 L 12,5.5 C 9,5.5 7,6.5 7,8.5 L 7,10 L 5,10 L 5,8.5 C 5,6.2 6.8,5.2 9.5,5 C 6.8,4.8 5,3.8 5,1.5 L 5,0 Z" />
+    </svg>
+
+    <!-- 4. Lower Stem -->
+    <svg x="0" y="50%" width="12" height="50%" overflow="hidden">
+        <svg x="0" y="5" width="12" height="100%" overflow="hidden">
+            <rect class="brace" x="5" y="-13" width="2" height="100%" />
+        </svg>
+    </svg>
+
+    <!-- 5. Bottom Tip (8px) -->
+    <svg x="0" y="100%" width="12" height="8" viewBox="0 8 12 8" overflow="visible">
+        <path class="brace" d="M 7,0 L 7,2 C 7,6 5,8 0,8 L 0,6.5 C 3.5,6.5 5,5 5,2 L 5,0 Z" />
+    </svg>
+</svg>

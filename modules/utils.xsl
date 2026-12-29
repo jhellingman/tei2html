@@ -215,7 +215,7 @@
         <xsl:param name="node" as="node()"/>
 
         <xsl:if test="f:is-set('debug')">
-            <span class="showtags">
+            <span class="showTags">
                 <xsl:text>&lt;</xsl:text>
                 <xsl:value-of select="name($node)"/>
                 <xsl:if test="$node/@id">

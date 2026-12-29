@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pure-CSS Table Curly Braces Demo</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 13px;
+            line-height: 1.2;
+            background-color: Canvas;
+            color: CanvasText;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        button {
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            border: 1px solid color-mix(in srgb, CanvasText 30%, transparent);
+            background: Canvas;
+            color: CanvasText;
+            cursor: pointer;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 2px 8px;
+            text-align: left;
+        }
+
+        td.data {
+            border: 1px solid color-mix(in srgb, CanvasText 18%, transparent);
+            white-space: nowrap;
+        }
+
+        td.group-label {
+            font-weight: 600;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        th.group-header, td.group-footer {
+            text-align: center;
+            font-weight: 600;
+            padding: 2px 4px;
+        }
+
+        /* ===============================================================
+           4-Way Stretchable Curly Brace Table Cell Classes (With Spacing)
+           =============================================================== */
+        td.brace-left,
+        td.brace-right {
+            width: 12px;
+            min-width: 12px;
+            /* 4px gap above/below the brace, 3px gap to the left/right */
+            padding: 4px 3px;
+            background-origin: content-box;
+            background-clip: content-box;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 12px 100%;
+        }
+
+        td.brace-left {
+            background-image: url("curly-brace-left.svg");
+        }
+
+        td.brace-right {
+            background-image: url("curly-brace-right.svg");
+        }
+
+        td.brace-top,
+        td.brace-bottom {
+            height: 12px;
+            min-height: 12px;
+            /* 3px gap above/below the brace, 4px gap to the left/right */
+            padding: 3px 4px;
+            background-origin: content-box;
+            background-clip: content-box;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 100% 12px;
+        }
+
+        td.brace-top {
+            background-image: url("curly-brace-top.svg");
+        }
+
+        td.brace-bottom {
+            background-image: url("curly-brace-bottom.svg");
+        }
+    </style>
+</head>
+<body>
+
+<button id="themeBtn" type="button">Toggle Light / Dark</button>
+
+<table>
+    <!-- Top Colspan Group Header -->
+    <thead>
+    <tr>
+        <th colspan="2"></th>
+        <th colspan="3" class="group-header">Colspan Top Group (3 Columns)</th>
+        <th colspan="2"></th>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td colspan="3" class="brace-top"></td>
+        <td colspan="2"></td>
+    </tr>
+    </thead>
+
+    <tbody>
+    <!-- 2-LINE GROUP (rowspan="2") -->
+    <tr>
+        <td rowspan="2" class="group-label" style="text-align: right;">2-Line Group</td>
+        <td rowspan="2" class="brace-left"></td>
+        <td class="data">Row 01 — Col A</td>
+        <td class="data">14.2 ms</td>
+        <td class="data">Active</td>
+        <td rowspan="2" class="brace-right"></td>
+        <td rowspan="2" class="group-label">Min Size (~28px)</td>
+    </tr>
+    <tr>
+        <td class="data">Row 02 — Col A</td>
+        <td class="data">15.8 ms</td>
+        <td class="data">Active</td>
+    </tr>
+
+    <!-- Spacer row -->
+    <tr><td colspan="7" style="height: 12px;"></td></tr>
+
+    <!-- 16-LINE GROUP (rowspan="16") -->
+    <tr>
+        <td rowspan="16" class="group-label" style="text-align: right;">16-Line Group</td>
+        <td rowspan="16" class="brace-left"></td>
+        <td class="data">Item 01</td>
+        <td class="data">102.4</td>
+        <td class="data">OK</td>
+        <td rowspan="16" class="brace-right"></td>
+        <td rowspan="16" class="group-label">Max Stretch (~280px)</td>
+    </tr>
+    <tr><td class="data">Item 02</td><td class="data">104.1</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 03</td><td class="data">98.7</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 04</td><td class="data">110.0</td><td class="data">Warn</td></tr>
+    <tr><td class="data">Item 05</td><td class="data">101.9</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 06</td><td class="data">99.5</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 07</td><td class="data">105.3</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 08</td><td class="data">108.2</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 09</td><td class="data">97.4</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 10</td><td class="data">103.6</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 11</td><td class="data">112.8</td><td class="data">Warn</td></tr>
+    <tr><td class="data">Item 12</td><td class="data">100.1</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 13</td><td class="data">96.9</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 14</td><td class="data">104.7</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 15</td><td class="data">107.0</td><td class="data">OK</td></tr>
+    <tr><td class="data">Item 16</td><td class="data">101.2</td><td class="data">OK</td></tr>
+    </tbody>
+
+    <!-- Bottom Colspan Group Footer -->
+    <tfoot>
+    <tr>
+        <td colspan="2"></td>
+        <td colspan="3" class="brace-bottom"></td>
+        <td colspan="2"></td>
+    </tr>
+    <tr>
+        <td colspan="2"></td>
+        <td colspan="3" class="group-footer">Colspan Bottom Summary</td>
+        <td colspan="2"></td>
+    </tr>
+    </tfoot>
+</table>
+
+<script>
+    const themeBtn = document.getElementById('themeBtn');
+    let isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    themeBtn.addEventListener('click', () => {
+        isDark = !isDark;
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    });
+</script>
+
+</body>
+</html>

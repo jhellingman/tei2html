@@ -96,6 +96,11 @@
         </xsl:if>
 
         <meta name="generator" content="tei2html.xsl, see https://github.com/jhellingman/tei2html"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+        <xsl:if test="not(f:is-set('pg.compliant'))">
+            <meta name="color-scheme" content="light dark"/>
+        </xsl:if>
 
         <xsl:for-each select="teiHeader/fileDesc/titleStmt/author">
             <meta name="author" content="{.}"/>

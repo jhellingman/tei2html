@@ -256,12 +256,12 @@
             <xsl:choose>
                 <xsl:when test="@rows &gt; 1 and normalize-space(.) = '{'">
                     <xsl:if test="not(f:has-rend-value(@rend, 'image'))">
-                        <xsl:copy-of select="f:output-image('images/lbrace' || @rows || '.png', '{')"/>
+                        <xsl:copy-of select="f:output-image-with-class('images/lbrace' || @rows || '.png', '{', 'dark-mode-invertible')"/>
                     </xsl:if>
                 </xsl:when>
                 <xsl:when test="@rows &gt; 1 and normalize-space(.) = '}'">
                     <xsl:if test="not(f:has-rend-value(@rend, 'image'))">
-                        <xsl:copy-of select="f:output-image('images/rbrace' || @rows || '.png', '}')"/>
+                        <xsl:copy-of select="f:output-image-with-class('images/rbrace' || @rows || '.png', '}', 'dark-mode-invertible')"/>
                     </xsl:if>
                 </xsl:when>
                 <xsl:when test="f:is-sum-cell(.) and f:is-set('table.sum.overline')">

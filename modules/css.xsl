@@ -203,6 +203,7 @@
 
         <!-- Standard CSS stylesheets, always included. -->
         <xsl:value-of select="f:css-stylesheet('../style/normalize.css')"/>
+        <xsl:value-of select="f:css-stylesheet('../style/root.css')"/>
         <xsl:value-of select="f:css-stylesheet('../style/layout.css')"/>
         <xsl:value-of select="f:css-stylesheet('../style/list.css')"/>
 
@@ -1063,7 +1064,7 @@
                     <xsl:value-of select="document($uri || '.xml')/*/node()"/>
                 </xsl:when>
                 <xsl:otherwise>
-                    <xsl:copy-of select="f:log-error('Unable to find CSS stylesheet: {1}', ($uri))"/>
+                    <xsl:copy-of select="f:log-error('Unable to find CSS stylesheet: {1} (verify CSS file is valid UTF8)', ($uri))"/>
                 </xsl:otherwise>
             </xsl:choose>
         </xsl:variable>

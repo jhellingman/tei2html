@@ -782,6 +782,8 @@
         'Copyright',
         'Cover',
         'Dedication',
+        'Endorsement',
+        'Endorsements',
         'Epigraph',
         'Errata',
         'Foreword',
@@ -793,11 +795,17 @@
         'Motto',
         'Note',
         'Notes',
+        'Notice',
         'Preface',
         'TitlePage'
         "/>
 
-    <xsl:variable name="expectedBodyDiv0Types" as="xs:string*" select="'Book', 'Issue', 'Part', 'Volume'"/>
+    <xsl:variable name="expectedBodyDiv0Types" as="xs:string*" select="
+        'Book', 
+        'Issue', 
+        'Part', 
+        'Volume'
+        "/>
 
     <xsl:variable name="expectedBodyDiv1Types" as="xs:string*" select="
         'Act',
@@ -818,6 +826,8 @@
         'Conclusion',
         'Contents',
         'Cover',
+        'Endorsement',
+        'Endorsements',
         'Epilogue',
         'Errata',
         'Glossary',
@@ -825,6 +835,7 @@
         'Index',
         'Note',
         'Notes',
+        'Notice',
         'Spine',
         'Vocabulary'
         "/>

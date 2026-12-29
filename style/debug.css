@@ -10,7 +10,7 @@ divisions -- yellows     : #FFE280 #FFD955 #F4C82E #C09811 #806300
 
 */
 
-.showtags {
+.showTags {
     position: absolute;
     left: 2px;
     border: 1px solid gray;
@@ -69,28 +69,28 @@ td.unit, tr.unit td { background-color: #bbf9ea; }
 
 /* color scheme for error information */
 
-.t2hdebug, .t2hinfo, .t2hwarning, .t2herror {
+.t2hDebug, .t2hInfo, .t2hWarning, .t2hError {
     padding: 4px 8px;
     font-family: sans-serif;
     font-size: 12px;
 }
 
-.t2hdebug {
+.t2hDebug {
     background-color: #ebecfb;
     color: #4e874a;
 }
 
-.t2hinfo {
+.t2hInfo {
     background-color: #ecfbeb;
     color: #4e874a;
 }
 
-.t2hwarning {
+.t2hWarning {
     background-color: #ffe082;
     color: #e67000;
 }
 
-.t2herror {
+.t2hError {
     background-color: #fc9a8d;
     color: #973433;
 }

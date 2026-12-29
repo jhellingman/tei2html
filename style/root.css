@@ -1,0 +1,54 @@
+/* root.css - define colors, fonts, and dimensions */
+
+:root {
+    /* Colors */
+    --background-color:                     transparant;    /* background color for the entire document */
+    --ad-background-color:                  #FFFEE0;        /* background color for advertisements in the original work */
+    --ad-text-color:                        inherit;        /* color of text in advertisements in the original work */
+    --tn-background-color:                  #DDDEEE;        /* background color for elements added by the transcriber (e.g. notes, new colophon, added table-of-contents, etc.) */
+    --tn-text-color:                        inherit;        /* color of text in transcriber notes */
+    --pg-smallprint-text-color:             #666666;        /* color of text in PG small-print section */
+   
+    --body-text-color:                      inherit;        /* color of the body text */
+    --header-text-color:                    inherit;        /* color of division headers */
+    --figure-head-color:                    inherit;        /* color of figure captions and headers */
+    --table-head-color:                     inherit;        /* color of table captions and headers */
+    --note-marker-text-color:               #660000;        /* color of the note-marker, both the reference in the main text and the number before the note */
+    --target-note-background-color:         #EAF3FF;        /* background color of the note when it is the target (CSS :target pseudoclass) */
+    --page-number-text-color:               #666666;        /* color of original page numbers in the margin */
+    --item-number-text-color:               inherit;        /* color of item numbers in lists */
+    --line-number-text-color:               inherit;        /* color of line numbers (mostly in verse) */
+    --margin-note-text-color:               #660000;        /* color of text in marginal notes */
+
+    --link-hover-text-color:                red;            /* color of links when hovered over */
+    --link-hover-background-color:          #E9F5FF;        /* background color of links when hovered over */
+    --link-visited-text-color:              inherit;        /* color of visited links */
+    --link-unvisited-text-color:            inherit;        /* color of links not visited */
+
+    --table-border-color:                   currentColor;   /* color of table-borders */
+
+    --correction-underline-color:           red;
+
+    /* Fonts */
+    
+    /* Dimensions */
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --target-note-background-color:         #183863;  
+        --note-marker-text-color:               #FF7B7B;  
+        --correction-underline-color:           #FF7B7B;  
+        --link-hover-text-color:                #FF7B7B;  
+        --ad-background-color:                  #454418;  
+        --tn-background-color:                  #332961;  
+        --link-hover-background-color:          #474747;
+
+        --pg-smallprint-text-color:             #a0a0a0;
+        --page-number-text-color:               #a0a0a0;
+    }
+
+    img.dark-mode-invertible {
+        filter: invert(1) hue-rotate(180deg);
+    }
+}

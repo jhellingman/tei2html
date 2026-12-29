@@ -35,7 +35,7 @@ td.leftbrace, td.rightbrace, th.leftbrace, th.rightbrace {
 
 span.sum {
     padding-top: 2px;
-    border-top: solid black 1px;
+    border-top: 1px solid var(--table-border-color);
 }
 
 table.inlineTable {
@@ -56,27 +56,27 @@ table.borderOutside td, table.borderOutside th {
 }
 
 table.borderOutside .cell-head-top, table.borderOutside .cell-top {
-    border-top: 2px solid black;
+    border-top: 2px solid var(--table-border-color);
 }
 
 table.borderOutside .cell-foot-top {
-    border-top: 1px solid black;
+    border-top: 1px solid var(--table-border-color);
 }
 
 table.borderOutside .cell-head-bottom {
-    border-bottom: 1px solid black;
+    border-bottom: 1px solid var(--table-border-color);
 }
 
 table.borderOutside .cell-bottom, table.borderOutside .cell-foot-bottom {
-    border-bottom: 2px solid black;
+    border-bottom: 2px solid var(--table-border-color);
 }
 
 table.borderOutside .cell-left, table.borderOutside .cell-head-left, table.borderOutside .cell-foot-left {
-    border-left: 2px solid black;
+    border-left: 2px solid var(--table-border-color);
 }
 
 table.borderOutside .cell-right, table.borderOutside .cell-head-right, table.borderOutside .cell-foot-right  {
-    border-right: 2px solid black;
+    border-right: 2px solid var(--table-border-color);
 }
 
 /* Table with borders on the vertical inside edges. */
@@ -88,31 +88,31 @@ table.verticalBorderInside {
 table.verticalBorderInside td, table.verticalBorderInside th {
     padding-left: 4px;
     padding-right: 4px;
-    border-left: 1px solid black;
+    border-left: 1px solid var(--table-border-color);
 }
 
 table.verticalBorderInside .cell-head-top, table.verticalBorderInside .cell-top {
-    border-top: 2px solid black;
+    border-top: 2px solid var(--table-border-color);
 }
 
 table.verticalBorderInside .cell-head-bottom {
-    border-bottom: 1px solid black;
+    border-bottom: 1px solid var(--table-border-color);
 }
 
 table.verticalBorderInside .cell-bottom {
-    border-bottom: 2px solid black;
+    border-bottom: 2px solid var(--table-border-color);
 }
 
 table.verticalBorderInside .cell-foot-bottom {
-    border-bottom: 2px solid black;
+    border-bottom: 2px solid var(--table-border-color);
 }
 
 table.verticalBorderInside .cell-foot-top {
-    border-top: 1px solid black;
+    border-top: 1px solid var(--table-border-color);
 }
 
 table.verticalBorderInside .cell-left, table.verticalBorderInside .cell-head-left, table.verticalBorderInside .cell-foot-left {
-    border-left: 0 solid black;
+    border-left: 0 solid var(--table-border-color);
 }
 
 /* Table with borders on all edges, outer edges somewhat fatter. */
@@ -126,34 +126,34 @@ table.borderAll td, table.borderAll th,
 table.rtlBorderAll td, table.rtlBorderAll th {
     padding-left: 4px;
     padding-right: 4px;
-    border: 1px solid black;
+    border: 1px solid var(--table-border-color);
 }
 
 table.borderAll .cell-head-top, table.borderAll .cell-top,
 table.rtlBorderAll .cell-head-top, table.rtlBorderAll .cell-top {
-    border-top: 2px solid black;
+    border-top: 2px solid var(--table-border-color);
 }
 
 table.borderAll .cell-head-bottom, 
 table.rtlBorderAll .cell-head-bottom {
-    border-bottom: 1px solid black;
+    border-bottom: 1px solid var(--table-border-color);
 }
 
 table.borderAll .cell-bottom, table.borderAll .cell-foot-bottom, 
 table.rtlBorderAll .cell-bottom, table.rtlBorderAll .cell-foot-bottom {
-    border-bottom: 2px solid black;
+    border-bottom: 2px solid var(--table-border-color);
 }
 
 table.borderAll .cell-left, 
 table.borderAll .cell-head-left,
 table.borderAll .cell-foot-left {
-    border-left: 2px solid black;
+    border-left: 2px solid var(--table-border-color);
 }
 
 table.borderAll .cell-right, 
 table.borderAll .cell-head-right,
 table.borderAll .cell-foot-right {
-    border-right: 2px solid black;
+    border-right: 2px solid var(--table-border-color);
 }
 
 /* Special cases for RTL tables */
@@ -161,46 +161,46 @@ table.borderAll .cell-foot-right {
 table.rtlBorderAll .cell-left, 
 table.rtlBorderAll .cell-head-left,
 table.rtlBorderAll .cell-foot-left {
-    border-right: 2px solid black;
+    border-right: 2px solid var(--table-border-color);
 }
 
 table.rtlBorderAll .cell-right, 
 table.rtlBorderAll .cell-head-right,
 table.rtlBorderAll .cell-foot-right {
-    border-left: 2px solid black;
+    border-left: 2px solid var(--table-border-color);
 }
 
 
 /* Borders on cell, explicitly specified */
 
 tr.borderTop td, tr.borderTop th, th.borderTop, td.borderTop {
-    border-top: 1px solid black !important;
+    border-top: 1px solid var(--table-border-color) !important;
 }
 
 tr.borderRight td, tr.borderRight th, th.borderRight, td.borderRight {
-    border-right: 1px solid black !important;
+    border-right: 1px solid var(--table-border-color) !important;
 }
 
 tr.borderLeft td, tr.borderLeft th, th.borderLeft, td.borderLeft {
-    border-left: 1px solid black !important;
+    border-left: 1px solid var(--table-border-color) !important;
 }
 
 tr.borderBottom td, tr.borderBottom th, th.borderBottom, td.borderBottom {
-    border-bottom: 1px solid black !important;
+    border-bottom: 1px solid var(--table-border-color) !important;
 }
 
 tr.borderHorizontal td, tr.borderHorizontal th, th.borderHorizontal, td.borderHorizontal {
-    border-top: 1px solid black !important;
-    border-bottom: 1px solid black !important;
+    border-top: 1px solid var(--table-border-color) !important;
+    border-bottom: 1px solid var(--table-border-color) !important;
 }
 
 tr.borderVertical td, tr.borderVertical th, th.borderVertical, td.borderVertical {
-    border-right: 1px solid black !important;
-    border-left: 1px solid black !important;
+    border-right: 1px solid var(--table-border-color) !important;
+    border-left: 1px solid var(--table-border-color) !important;
 }
 
 tr.borderAll td, tr.borderAll th, th.borderAll, td.borderAll {
-    border: 1px solid black !important;
+    border: 1px solid var(--table-border-color) !important;
 }
 
 /* Remove borders selectively */

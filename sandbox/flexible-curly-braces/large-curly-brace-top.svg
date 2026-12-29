@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <style>
+        :root { color-scheme: light dark; }
+        .brace { fill: CanvasText; }
+    </style>
+
+    <!-- 1. Left Tip -->
+    <svg x="0" y="0" width="20" height="20" viewBox="0 0 20 20">
+        <path class="brace" d="M 0,20 C 0,11 5,8 14,8 L 20,8 L 20,12 L 14,12 C 7,12 3,14 3,20 Z" />
+    </svg>
+
+    <!-- 2. Left Stem -->
+    <svg x="20" y="0" width="50%" height="20" overflow="hidden">
+        <rect class="brace" x="-34" y="8" width="100%" height="4" />
+    </svg>
+
+    <!-- 3. Middle Point -->
+    <svg x="50%" y="0" width="28" height="20" viewBox="14 0 28 20" overflow="visible">
+        <path class="brace" d="M 0,8 L 4,8 C 9,8 12,5 13,0 L 15,0 C 16,5 19,8 24,8 L 28,8 L 28,12 L 24,12 C 18,12 15,9 14,4 C 13,9 10,12 4,12 L 0,12 Z" />
+    </svg>
+
+    <!-- 4. Right Stem -->
+    <svg x="50%" y="0" width="50%" height="20" overflow="hidden">
+        <svg x="14" y="0" width="100%" height="20" overflow="hidden">
+            <rect class="brace" x="-34" y="8" width="100%" height="4" />
+        </svg>
+    </svg>
+
+    <!-- 5. Right Tip -->
+    <svg x="100%" y="0" width="20" height="20" viewBox="20 0 20 20" overflow="visible">
+        <path class="brace" d="M 0,8 L 6,8 C 15,8 20,11 20,20 L 17,20 C 17,14 13,12 6,12 L 0,12 Z" />
+    </svg>
+</svg>
