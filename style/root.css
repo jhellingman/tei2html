@@ -48,7 +48,7 @@
         --page-number-text-color:               #a0a0a0;
     }
 
-    img.dark-mode-invertible {
+    img.dark-mode-invertible, div.dark-mode-invertible img {
         filter: invert(1) hue-rotate(180deg);
     }
 }
