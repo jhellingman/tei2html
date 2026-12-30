@@ -285,6 +285,13 @@
             <!-- Stylesheets are referenced relative to the root of tei2html -->
             <xsl:value-of select="f:css-stylesheet('../' || normalize-space(.))"/>
         </xsl:for-each>
+
+
+        <!-- Accommodate marginal notes, which do not fit with the standard settings. -->
+        <xsl:if test="//note[f:is-left-margin-note(.)]">
+            <xsl:text>html { margin-left: 8rem; } </xsl:text>
+        </xsl:if>
+
     </xsl:template>
 
 

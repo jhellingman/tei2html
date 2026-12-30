@@ -39,6 +39,16 @@
         <xsl:sequence select="$note/@place = ('margin', 'left', 'right') or $note/@type = 'margin'"/>
     </xsl:function>
 
+    <xsl:function name="f:is-left-margin-note" as="xs:boolean">
+        <xsl:param name="note" as="element(note)"/>
+        <xsl:sequence select="$note/@place = ('margin', 'left') or $note/@type = 'margin'"/>
+    </xsl:function>
+
+    <xsl:function name="f:is-right-margin-note" as="xs:boolean">
+        <xsl:param name="note" as="element(note)"/>
+        <xsl:sequence select="$note/@place = 'right'"/>
+    </xsl:function>
+
     <xsl:function name="f:is-cut-in-note" as="xs:boolean">
         <xsl:param name="note" as="element(note)"/>
         <xsl:sequence select="$note/@place = ('cut-in-left', 'cut-in-right')"/>
