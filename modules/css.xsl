@@ -289,7 +289,7 @@
 
         <!-- Accommodate marginal notes, which do not fit with the standard settings. -->
         <xsl:if test="//note[f:is-left-margin-note(.)]">
-            <xsl:text>html { margin-left: 8rem; } </xsl:text>
+            <xsl:text>html { padding-left: 8rem; } </xsl:text>
         </xsl:if>
 
     </xsl:template>
